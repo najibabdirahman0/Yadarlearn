@@ -1,0 +1,6 @@
+{
+  "name": "YadaLearn",
+  "description": "A collaborative learning platform connecting students, teachers, and parents through live 1-on-1 video classes, IGCSE & language study paths, and the Aoede AI study companion.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,480 @@
+@import "tailwindcss";
+
+:root {
+  overscroll-behavior: none;
+  --color-salmon: #ffcccd;
+  --color-red: #fd4401;
+  --color-red-dark: #ae0c36;
+  --color-beige: #f3efe0;
+  --color-blue: #2668fd;
+  --color-blue-dim: rgba(38, 104, 253, 0.7);
+  --color-blue-sky: #cff2f1;
+  --color-blue-moss: #eef9f8;
+  --color-mauve: #503fd0;
+  --color-orange: #ff8800;
+  --color-yellow: #fdcb40;
+  --color-yellow-pale: #fff2b7;
+  --color-green-dark: #005c00;
+  --color-green: #00b351;
+  --color-green-pale: #a7eb98;
+  --color-pink: #f780d4;
+  --color-pink-pale: #f5cbff;
+  --color-salmon-pale: #ffa8e5;
+  --color-turquoise: #2cd1d0;
+  --color-blue-pale: #b9ecea;
+  --color-purple: #6b3088;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-light-gray: #f1f1f1;
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 1.0582vw;
+    font-family: var(--font-sans);
+    background-color: var(--color-beige);
+    color: var(--color-black);
+    overscroll-behavior: none;
+  }
+
+  @media (max-width: 1024px) {
+    html {
+      font-size: 3.2vw;
+    }
+  }
+
+  @media (max-width: 768px) {
+    html {
+      font-size: 4.26667vw;
+    }
+  }
+
+  @media (min-aspect-ratio: 1) and (max-height: 850px) {
+    html {
+      font-size: 0.925926vw;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    background-color: var(--color-beige);
+    color: var(--color-black);
+    font-size: 100%;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: var(--color-blue);
+    color: var(--color-white);
+  }
+}
+
+/* Exact Reference Typography System */
+.title-1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 80%;
+  margin-bottom: -0.1em;
+  font-size: 14.0625rem;
+}
+@media (max-width: 1024px) {
+  .title-1 {
+    font-size: 5.3125rem;
+  }
+}
+
+.title-2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 80%;
+  margin-bottom: -0.1em;
+  font-size: 6.25rem;
+}
+@media (max-width: 1024px) {
+  .title-2 {
+    font-size: 3.75rem;
+  }
+}
+
+.title-3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 80%;
+  margin-bottom: -0.1em;
+  font-size: 4.0625rem;
+}
+@media (max-width: 1024px) {
+  .title-3 {
+    font-size: 2.8125rem;
+  }
+}
+
+.title-4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 105%;
+  font-size: 2.1875rem;
+}
+@media (max-width: 1024px) {
+  .title-4 {
+    font-size: 1.5625rem;
+  }
+}
+
+.title-5 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 105%;
+  font-size: 1.5625rem;
+}
+@media (max-width: 1024px) {
+  .title-5 {
+    font-size: 1.3125rem;
+  }
+}
+
+.text-body {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 120%;
+  font-size: 1.25rem;
+}
+@media (max-width: 1024px) {
+  .text-body {
+    font-size: 1.0625rem;
+  }
+}
+
+.text-small {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 120%;
+  font-size: 1rem;
+}
+@media (max-width: 1024px) {
+  .text-small {
+    font-size: 0.875rem;
+  }
+}
+
+.text-big {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 120%;
+  font-size: 37.75rem;
+  color: var(--color-blue);
+}
+@media (max-width: 1024px) {
+  .text-big {
+    font-size: 9.375rem;
+  }
+}
+
+.nav-item {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 80%;
+  margin-bottom: -0.1em;
+  font-size: 4.0625rem;
+}
+@media (max-width: 1024px) {
+  .nav-item {
+    font-size: 2.5rem;
+  }
+}
+
+.height-nav-item {
+  height: 3.25rem;
+}
+@media (max-width: 1024px) {
+  .height-nav-item {
+    height: 2rem;
+  }
+}
+
+/* Badges & Tags */
+.tag {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  text-transform: uppercase;
+  padding-inline: 0.4375rem;
+  padding-top: 0.4375rem;
+  padding-bottom: 0.275rem;
+  border-radius: 0.3125rem;
+  background-color: var(--color-beige);
+  color: var(--color-black);
+  display: inline-flex;
+  align-items: center;
+}
+
+.tag-inverse {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  text-transform: uppercase;
+  padding-inline: 0.4375rem;
+  padding-top: 0.4375rem;
+  padding-bottom: 0.275rem;
+  border-radius: 0.3125rem;
+  background-color: var(--color-white);
+  color: var(--color-black);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Exact Grid & Cards */
+.grid-full {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 1025px) {
+  .grid-full {
+    padding-inline: 3.125rem;
+  }
+}
+
+.card {
+  border-radius: 1.5625rem;
+  width: 20.9375rem;
+  height: 22.8125rem;
+}
+@media (min-width: 1025px) {
+  .card {
+    height: 31.25rem;
+    width: 28.625rem;
+  }
+}
+
+.corners-big {
+  border-radius: 2.1875rem;
+}
+
+.corners-medium {
+  border-radius: 0.9375rem;
+}
+
+.corners-small {
+  border-radius: 0.625rem;
+}
+
+/* Buttons & CTAs */
+.btn {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 3.625rem;
+  height: 3.625rem;
+  border-radius: 3.125rem;
+  padding: 0 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 1024px) {
+  .btn {
+    font-size: 1.0625rem;
+    height: 3.125rem;
+    line-height: 3.125rem;
+  }
+}
+
+.btn-round {
+  background-color: var(--color-white);
+  border-radius: 50%;
+  width: 3.625rem;
+  height: 3.625rem;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+@media (max-width: 1024px) {
+  .btn-round {
+    width: 3.125rem;
+    height: 3.125rem;
+  }
+}
+
+.cta-primary {
+  color: var(--color-white);
+}
+.cta-primary path {
+  fill: var(--color-red);
+}
+
+.cta-blue {
+  color: var(--color-white);
+}
+.cta-blue path {
+  fill: var(--color-blue);
+}
+
+.cta-yellow {
+  color: var(--color-black);
+}
+.cta-yellow path {
+  fill: var(--color-yellow);
+}
+
+.cta-green-dark {
+  color: var(--color-white);
+}
+.cta-green-dark path {
+  fill: var(--color-green-dark);
+}
+
+.cta-purple {
+  color: var(--color-white);
+}
+.cta-purple path {
+  fill: var(--color-purple);
+}
+
+.cta-red-dark {
+  color: var(--color-white);
+}
+.cta-red-dark path {
+  fill: var(--color-red-dark);
+}
+
+/* Nav Chevrons & Link Underlines */
+.transition-rotate-in-out {
+  transition: transform 0.45s var(--ease-expo-out);
+}
+
+.link-hover {
+  position: relative;
+  display: inline-block;
+}
+
+.link-hover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-expo-out);
+}
+
+.link-hover:hover::before {
+  transform: scaleX(1);
+}
+
+/* Drifting SVG sky clouds inside wheel & scenes matching exact reference keyframes */
+@keyframes cloudAcrossKeyframes {
+  0% {
+    transform: translate(10%);
+  }
+  100% {
+    transform: translate(-50%);
+  }
+}
+
+@keyframes heroForegroundCloudDrift {
+  0% {
+    transform: translateX(-22vw);
+  }
+  100% {
+    transform: translateX(115vw);
+  }
+}
+
+.hero-cloud-drift {
+  animation: 34s linear infinite heroForegroundCloudDrift;
+}
+
+.cloud-accross-animation {
+  animation: 20s linear infinite cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-reverse {
+  animation: 20s linear infinite reverse cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-25 {
+  animation: 25s linear infinite cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-25-reverse {
+  animation: 25s linear infinite reverse cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-35 {
+  animation: 35s linear infinite cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-35-reverse {
+  animation: 35s linear infinite reverse cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-45 {
+  animation: 45s linear infinite cloudAcrossKeyframes;
+}
+
+.cloud-accross-animation-45-reverse {
+  animation: 45s linear infinite reverse cloudAcrossKeyframes;
+}
+
+.svg-scale-up-15 svg {
+  transform: scale(1.5);
+}
+
+.svg-scale-up-2 svg {
+  transform: scale(2);
+}
+
+.svg-scale-up-25 svg {
+  transform: scale(2.5);
+}
+
+.svg-scale-up-3 svg {
+  transform: scale(3);
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
