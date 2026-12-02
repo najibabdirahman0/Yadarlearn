@@ -10,7 +10,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface EditorialSplitSectionProps {
   activeTrackId?: ProgramTrack['id'];
-  onExploreTracks: () => void;
+  isCurtainReady?: boolean;
+  onExploreTutors: () => void;
 }
 
 interface BurstSticker {
@@ -268,12 +269,12 @@ const BigSceneIllustration: React.FC = () => {
         path="/assets/lottie/0Program1/bigscene.json"
         renderer="svg"
         loop
-        className="absolute bottom-[-20%] left-[-0.5%] w-[100%] h-auto z-10 opacity-100 pointer-events-none"
+        className="w-[100%] h-auto absolute bottom-[-20%] left-[-0.5%] z-10 opacity-100 pointer-events-none lottie-clean"
       />
 
       <div
         ref={trainParallaxRef}
-        className="absolute bottom-[0%] left-[2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none"
+        className="absolute bottom-[0%] left-[2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none lottie-clean"
       >
         <LottieAnimation
           ref={trainRef}
@@ -286,7 +287,7 @@ const BigSceneIllustration: React.FC = () => {
 
       <div
         ref={starParallaxRef}
-        className="absolute top-[4.5%] left-[-2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none"
+        className="absolute top-[4.5%] left-[-2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none lottie-clean"
       >
         <LottieAnimation
           ref={starRef}
@@ -344,7 +345,8 @@ const BigSceneIllustration: React.FC = () => {
 
 export const EditorialSplitSection: React.FC<EditorialSplitSectionProps> = ({
   activeTrackId = 'languages',
-  onExploreTracks,
+  isCurtainReady = true,
+  onExploreTutors,
 }) => {
   const titleBoxRef = useRef<HTMLDivElement>(null);
   const stickerScaleRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -474,7 +476,8 @@ export const EditorialSplitSection: React.FC<EditorialSplitSectionProps> = ({
             <SplitScale
               as="h2"
               mode="lines"
-              lines={['Every', 'Lesson', 'Builds', 'Mastery']}
+              ready={isCurtainReady}
+              lines={['Every', 'Lesson', 'Hits', 'Different']}
               className="title-1 text-[#fd4401]"
             />
 
@@ -569,12 +572,10 @@ export const EditorialSplitSection: React.FC<EditorialSplitSectionProps> = ({
         <div className="col-start-1 col-span-12 lg:col-start-9 lg:col-span-3 self-center">
           <div className="flex flex-col items-start justify-center relative">
             <p className="text-body mb-10 text-[#111111]">
-              YadaLearn supports learners in reaching meaningful language and IGCSE milestones.
-              Certified educators and Aoede, our real-time voice buddy, deliver structured
-              guidance while giving families instant QR visibility.
+              Learn directly with certified educators in live video sessions, build spoken confidence every hour with Aoede voice guidance, and keep parents effortlessly updated through instant QR progress linking.
             </p>
-            <ScallopedButton variant="cta-blue" onClick={onExploreTracks}>
-              Study Paths
+            <ScallopedButton variant="cta-blue" ready={isCurtainReady} onClick={onExploreTutors}>
+              Meet Our Tutors
             </ScallopedButton>
 
             <MaskImageCard

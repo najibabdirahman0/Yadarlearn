@@ -11,15 +11,20 @@ import {
   ScallopedButton,
 } from './ScallopedButton';
 import { SplitScale } from './SplitScale';
-import { ModalKind } from './Header';
+import { PageRoute } from './Header';
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface NextStopAndFooterProps {
+interface FramedFooterCardProps {
+  peekTrackId?: ProgramTrack['id'];
+  onSelectTrack: (trackId: ProgramTrack['id']) => void;
+  onNavigatePage: (page: PageRoute) => void;
+  onOpenGetStarted: () => void;
+}
+
+interface NextStopAndFooterProps extends FramedFooterCardProps {
   activeTrack: ProgramTrack;
   onExploreNextTrack: () => void;
-  onSelectTrack: (trackId: ProgramTrack['id']) => void;
-  onOpenModal: (modal: ModalKind) => void;
   onLogoColorChange?: (color: string) => void;
 }
 
@@ -40,41 +45,36 @@ const FooterPeekCharacter: React.FC<{ activeTrackId: ProgramTrack['id'] }> = ({ 
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Maps current track -> upcoming Next Stop track character matching reference Z2[n]
   const peekConfig = (() => {
     switch (activeTrackId) {
       case 'languages':
-        // Next stop: IGCSE (`3-to-18` / `z2`)
         return {
           kind: 'igcse' as const,
-          width: isMobile ? '14.9375rem' : '22.0625rem',
-          x: isMobile ? '50%' : '18.125rem',
-          y: '-1rem',
+          width: isMobile ? '13.5rem' : '20rem',
+          x: isMobile ? '50%' : '14rem',
+          y: '-2rem',
         };
       case 'igcse':
-        // Next stop: Aoede (`18-to-65` / `F2`)
         return {
           kind: 'aoede' as const,
-          width: isMobile ? '20.005rem' : '36.9375rem',
-          x: isMobile ? '50%' : '52.9375rem',
-          y: '0rem',
+          width: isMobile ? '18rem' : '32rem',
+          x: isMobile ? '50%' : '54rem',
+          y: '-1rem',
         };
       case 'aoede':
-        // Next stop: Family Hub (`65-and-plus` / `M2`)
         return {
           kind: 'hub' as const,
-          width: isMobile ? '11.128rem' : '29rem',
+          width: isMobile ? '11rem' : '21rem',
           x: isMobile ? '50%' : '12rem',
-          y: isMobile ? '-3rem' : '-20rem',
+          y: isMobile ? '-3rem' : '-14rem',
         };
       case 'hub':
       default:
-        // Next stop: Languages (`0-to-3` / `L2`)
         return {
           kind: 'languages' as const,
-          width: isMobile ? '18.672rem' : '36.4375rem',
-          x: isMobile ? '50%' : '48.375rem',
-          y: isMobile ? '-17rem' : '-15rem',
+          width: isMobile ? '13.5rem' : '21rem',
+          x: isMobile ? '50%' : '58rem',
+          y: isMobile ? '-19rem' : '-21rem',
         };
     }
   })();
@@ -144,11 +144,204 @@ const FooterPeekCharacter: React.FC<{ activeTrackId: ProgramTrack['id'] }> = ({ 
   );
 };
 
+export const FramedFooterCard: React.FC<FramedFooterCardProps> = ({
+  peekTrackId = 'languages',
+  onSelectTrack,
+  onNavigatePage,
+  onOpenGetStarted,
+}) => {
+  return (
+    <footer className="w-full min-h-[40rem] h-[50.875rem] max-h-[calc(100vh-7rem)] lg:max-h-[calc(100vh-10rem)] p-5 lg:p-[3.125rem] pt-0 lg:pt-0 relative z-20">
+      <FooterPeekCharacter activeTrackId={peekTrackId} />
+
+      <div className="z-10 relative bg-white h-full pt-[2.1875rem] max-lg:pb-5 lg:pt-[3.125rem] corners-small flex flex-col justify-between overflow-hidden">
+        <div className="flex flex-col lg:flex-row justify-between px-5 lg:px-[3.125rem] gap-8">
+          {/* Columns 1 & 2 Navigation Links */}
+          <div className="flex gap-10 lg:gap-20">
+            <ul className="flex flex-col gap-2">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectTrack('languages');
+                    onNavigatePage('home');
+                  }}
+                  className="text-body link-hover text-black"
+                >
+                  Languages
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectTrack('igcse');
+                    onNavigatePage('home');
+                  }}
+                  className="text-body link-hover text-black"
+                >
+                  IGCSE Subjects
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectTrack('aoede');
+                    onNavigatePage('home');
+                  }}
+                  className="text-body link-hover text-black"
+                >
+                  Aoede AI Buddy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('plans-tutors')}
+                  className="text-body link-hover text-black"
+                >
+                  Find Tutors
+                </button>
+              </li>
+            </ul>
+
+            <ul className="flex flex-col gap-2">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('our-story')}
+                  className="text-body link-hover text-black"
+                >
+                  Our Story
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('faq')}
+                  className="text-body link-hover text-black"
+                >
+                  FAQ
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('plans-tutors')}
+                  className="text-body link-hover text-black"
+                >
+                  Membership Plans
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigatePage('contact')}
+                  className="text-body link-hover text-black"
+                >
+                  Contact
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Right Action Cluster: 2 Salmon Round Icons + Blue Morphing CTA */}
+          <ul className="flex items-center lg:items-start justify-start lg:justify-end gap-1.5">
+            <li>
+              <RoundIconButton
+                aria-label="Contact YadaLearn"
+                onClick={() => onNavigatePage('contact')}
+                className="!bg-[#ffcccd]"
+              >
+                <svg className="w-[1.4375rem] h-auto" width="24" height="20" viewBox="0 0 24 20" fill="none">
+                  <path
+                    d="M0.399902 3.04002C0.399902 2.42471 0.64433 1.83461 1.07941 1.39953C1.5145 0.964444 2.1046 0.720016 2.7199 0.720016H21.2799C21.8952 0.720016 22.4853 0.964444 22.9204 1.39953C23.3555 1.83461 23.5999 2.42471 23.5999 3.04002V16.96C23.5999 17.5753 23.3555 18.1654 22.9204 18.6005C22.4853 19.0356 21.8952 19.28 21.2799 19.28H2.7199C2.1046 19.28 1.5145 19.0356 1.07941 18.6005C0.64433 18.1654 0.399902 17.5753 0.399902 16.96V3.04002ZM4.48194 3.04002L11.9999 9.61838L19.5179 3.04002H4.48194ZM21.2799 4.58166L12.7643 12.0335C12.5528 12.2188 12.2811 12.321 11.9999 12.321C11.7187 12.321 11.447 12.2188 11.2355 12.0335L2.7199 4.58166V16.96H21.2799V4.58166Z"
+                    fill="#2668FD"
+                  />
+                </svg>
+              </RoundIconButton>
+            </li>
+            <li>
+              <RoundIconButton
+                aria-label="Browse YadaLearn Tutors"
+                onClick={() => onNavigatePage('plans-tutors')}
+                className="!bg-[#ffcccd]"
+              >
+                <svg className="w-[1.375rem] h-auto" width="22" height="21" viewBox="0 0 22 21" fill="none">
+                  <path
+                    d="M1.70637 4.08559C1.21635 3.63062 0.972656 3.06745 0.972656 2.39739C0.972656 1.72732 1.21765 1.13938 1.70637 0.683103C2.19639 0.228135 2.82717 0 3.6 0C4.37283 0 4.97885 0.228135 5.46757 0.683103C5.95759 1.13807 6.20128 1.71037 6.20128 2.39739C6.20128 3.0844 5.95629 3.63062 5.46757 4.08559C4.97754 4.54056 4.35588 4.76869 3.6 4.76869C2.84411 4.76869 2.19639 4.54056 1.70637 4.08559ZM5.78947 6.69547V20.6444H1.38317V6.69547H5.78947Z"
+                    fill="#2668FD"
+                  />
+                  <path
+                    d="M20.4577 8.07315C21.4182 9.11606 21.8978 10.5475 21.8978 12.3699V20.3977H17.7131V12.9357C17.7131 12.0167 17.4746 11.3023 16.9989 10.7938C16.5232 10.2854 15.882 10.0299 15.0792 10.0299C14.2764 10.0299 13.6352 10.2841 13.1595 10.7938C12.6838 11.3023 12.4453 12.0167 12.4453 12.9357V20.3977H8.23584V6.6561H12.4453V8.47858C12.8715 7.87109 13.4462 7.39136 14.1682 7.03807C14.8902 6.68479 15.7022 6.50879 16.6053 6.50879C18.2135 6.50879 19.4985 7.03024 20.4577 8.07185V8.07315Z"
+                    fill="#2668FD"
+                  />
+                </svg>
+              </RoundIconButton>
+            </li>
+            <li>
+              <ScallopedButton
+                variant="cta-blue"
+                scrollReveal={false}
+                className="max-lg:mr-1 lg:ml-2"
+                onClick={onOpenGetStarted}
+              >
+                Get started
+              </ScallopedButton>
+            </li>
+          </ul>
+        </div>
+
+        {/* Bottom Row: Giant Official Logo Left + Portal Links Right */}
+        <div className="grid grid-cols-12 px-5 lg:px-[3.125rem] pb-0 lg:pb-[2.5rem] items-end gap-5">
+          <div className="col-span-12 lg:col-span-9">
+            <BrandMark size="footer" />
+          </div>
+
+          <div className="col-span-12 lg:col-span-3 flex flex-col items-start lg:items-end justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenGetStarted}
+              className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
+            >
+              Student &amp; Teacher Login
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigatePage('faq')}
+              className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
+            >
+              Parent QR Access Guide
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigatePage('plans-tutors')}
+              className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
+            >
+              Membership &amp; Tutors
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigatePage('contact')}
+              className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
+            >
+              Support &amp; Inquiries
+            </button>
+            <span className="text-small text-black opacity-60 mt-1">2026 © YadaLearn</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
 export const NextStopAndFooter: React.FC<NextStopAndFooterProps> = ({
   activeTrack,
   onExploreNextTrack,
   onSelectTrack,
-  onOpenModal,
+  onNavigatePage,
+  onOpenGetStarted,
   onLogoColorChange,
 }) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -205,13 +398,12 @@ export const NextStopAndFooter: React.FC<NextStopAndFooterProps> = ({
       style={{ backgroundColor: activeTrack.nextBg }}
       className="relative max-lg:overflow-hidden transition-colors duration-700"
     >
-      <div ref={containerRef} className="relative z-10 will-change-transform">
+      <div ref={containerRef} className="relative z-30 will-change-transform">
         {/* Exact Reference Next Stop Section */}
         <div
           ref={spacerRef}
-          className="w-full flex flex-col justify-center items-center pt-[7.6875rem] lg:pt-[12.8125rem] pb-[17.3125rem] lg:pb-[13.9375rem] relative"
+          className="w-full flex flex-col justify-center items-center pt-[8rem] lg:pt-[12rem] pb-[20rem] lg:pb-[22rem] relative"
         >
-          {/* 3 Pure White Scalloped Clouds (`viewBox="0 0 335 113"`) matching Te */}
           <FloatingCloudShape
             variant={2}
             scale={0.51}
@@ -260,187 +452,12 @@ export const NextStopAndFooter: React.FC<NextStopAndFooterProps> = ({
       </div>
 
       {/* Exact Reference Framed White Footer Card with Peeking Character */}
-      <footer className="w-full min-h-[40rem] h-[50.875rem] max-h-[calc(100vh-7rem)] lg:max-h-[calc(100vh-10rem)] p-5 lg:p-[3.125rem] pt-0 lg:pt-0 relative z-20">
-        <FooterPeekCharacter activeTrackId={activeTrack.id} />
-
-        <div className="z-10 relative bg-white h-full pt-[2.1875rem] max-lg:pb-5 lg:pt-[3.125rem] corners-small flex flex-col justify-between overflow-hidden">
-          <div className="flex flex-col lg:flex-row justify-between px-5 lg:px-[3.125rem] gap-8">
-            {/* Columns 1 & 2 Navigation Links */}
-            <div className="flex gap-10 lg:gap-20">
-              <ul className="flex flex-col gap-2">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTrack('languages');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="text-body link-hover text-black"
-                  >
-                    Languages
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTrack('igcse');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="text-body link-hover text-black"
-                  >
-                    IGCSE Subjects
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSelectTrack('aoede');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="text-body link-hover text-black"
-                  >
-                    Aoede AI Buddy
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onOpenModal('explore-tracks')}
-                    className="text-body link-hover text-black"
-                  >
-                    Study Paths
-                  </button>
-                </li>
-              </ul>
-
-              <ul className="flex flex-col gap-2">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onOpenModal('about')}
-                    className="text-body link-hover text-black"
-                  >
-                    Our Story
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onOpenModal('faq')}
-                    className="text-body link-hover text-black"
-                  >
-                    FAQ
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onOpenModal('plans')}
-                    className="text-body link-hover text-black"
-                  >
-                    Membership Plans
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => onOpenModal('contact')}
-                    className="text-body link-hover text-black"
-                  >
-                    Contact
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            {/* Right Action Cluster: 3 Salmon Round Icons + Blue Morphing CTA */}
-            <ul className="flex items-center lg:items-start justify-start lg:justify-end gap-1.5">
-              <li>
-                <RoundIconButton
-                  aria-label="Contact YadaLearn"
-                  onClick={() => onOpenModal('contact')}
-                  className="!bg-[#ffcccd]"
-                >
-                  <svg className="w-[1.4375rem] h-auto" width="24" height="20" viewBox="0 0 24 20" fill="none">
-                    <path
-                      d="M0.399902 3.04002C0.399902 2.42471 0.64433 1.83461 1.07941 1.39953C1.5145 0.964444 2.1046 0.720016 2.7199 0.720016H21.2799C21.8952 0.720016 22.4853 0.964444 22.9204 1.39953C23.3555 1.83461 23.5999 2.42471 23.5999 3.04002V16.96C23.5999 17.5753 23.3555 18.1654 22.9204 18.6005C22.4853 19.0356 21.8952 19.28 21.2799 19.28H2.7199C2.1046 19.28 1.5145 19.0356 1.07941 18.6005C0.64433 18.1654 0.399902 17.5753 0.399902 16.96V3.04002ZM4.48194 3.04002L11.9999 9.61838L19.5179 3.04002H4.48194ZM21.2799 4.58166L12.7643 12.0335C12.5528 12.2188 12.2811 12.321 11.9999 12.321C11.7187 12.321 11.447 12.2188 11.2355 12.0335L2.7199 4.58166V16.96H21.2799V4.58166Z"
-                      fill="#2668FD"
-                    />
-                  </svg>
-                </RoundIconButton>
-              </li>
-              <li>
-                <RoundIconButton
-                  aria-label="Study Paths"
-                  onClick={() => onOpenModal('explore-tracks')}
-                  className="!bg-[#ffcccd]"
-                >
-                  <svg className="w-[1.375rem] h-auto" width="22" height="21" viewBox="0 0 22 21" fill="none">
-                    <path
-                      d="M1.70637 4.08559C1.21635 3.63062 0.972656 3.06745 0.972656 2.39739C0.972656 1.72732 1.21765 1.13938 1.70637 0.683103C2.19639 0.228135 2.82717 0 3.6 0C4.37283 0 4.97885 0.228135 5.46757 0.683103C5.95759 1.13807 6.20128 1.71037 6.20128 2.39739C6.20128 3.0844 5.95629 3.63062 5.46757 4.08559C4.97754 4.54056 4.35588 4.76869 3.6 4.76869C2.84411 4.76869 2.19639 4.54056 1.70637 4.08559ZM5.78947 6.69547V20.6444H1.38317V6.69547H5.78947Z"
-                      fill="#2668FD"
-                    />
-                    <path
-                      d="M20.4577 8.07315C21.4182 9.11606 21.8978 10.5475 21.8978 12.3699V20.3977H17.7131V12.9357C17.7131 12.0167 17.4746 11.3023 16.9989 10.7938C16.5232 10.2854 15.882 10.0299 15.0792 10.0299C14.2764 10.0299 13.6352 10.2841 13.1595 10.7938C12.6838 11.3023 12.4453 12.0167 12.4453 12.9357V20.3977H8.23584V6.6561H12.4453V8.47858C12.8715 7.87109 13.4462 7.39136 14.1682 7.03807C14.8902 6.68479 15.7022 6.50879 16.6053 6.50879C18.2135 6.50879 19.4985 7.03024 20.4577 8.07185V8.07315Z"
-                      fill="#2668FD"
-                    />
-                  </svg>
-                </RoundIconButton>
-              </li>
-              <li>
-                <ScallopedButton
-                  variant="cta-blue"
-                  className="max-lg:mr-1 lg:ml-2"
-                  onClick={() => onOpenModal('get-started')}
-                >
-                  Get started
-                </ScallopedButton>
-              </li>
-            </ul>
-          </div>
-
-          {/* Bottom Row: Giant Official Logo Left + Portal Links Right */}
-          <div className="grid grid-cols-12 px-5 lg:px-[3.125rem] pb-0 lg:pb-[2.5rem] items-end gap-5">
-            <div className="col-span-12 lg:col-span-9">
-              <BrandMark size="footer" />
-            </div>
-
-            <div className="col-span-12 lg:col-span-3 flex flex-col items-start lg:items-end justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => onOpenModal('get-started')}
-                className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
-              >
-                Student &amp; Teacher Login
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenModal('faq')}
-                className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
-              >
-                Parent QR Access Guide
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenModal('plans')}
-                className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
-              >
-                Membership &amp; Pricing
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenModal('contact')}
-                className="text-small text-black underline cursor-pointer hover:text-[#2668fd]"
-              >
-                Support &amp; Inquiries
-              </button>
-              <span className="text-small text-black opacity-60 mt-1">2026 © YadaLearn</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <FramedFooterCard
+        peekTrackId={activeTrack.id}
+        onSelectTrack={onSelectTrack}
+        onNavigatePage={onNavigatePage}
+        onOpenGetStarted={onOpenGetStarted}
+      />
     </div>
   );
 };

@@ -9,48 +9,26 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface ProgramCardsSectionProps {
   secondaryColor?: string;
-  onExploreTracks: () => void;
+  onExploreTutors: () => void;
   heroCardFlipRef: React.RefObject<HTMLDivElement | null>;
   heroCardVerticalRef: React.RefObject<HTMLDivElement | null>;
+  heroCardStickyRef: React.RefObject<HTMLDivElement | null>;
 }
 
 // Reference elastic settle rotation angles per stacked card (Program-cwZ2VYOt)
 const SETTLE_ANGLES = [0.01, -11, 7, -3.82];
 
-const PILLAR_ICON_PATHS: Record<
-  PillarCard['iconKey'],
-  { path: string; className: string }
-> = {
-  video: {
-    path: '/assets/lottie/0Program1/0Program1-icons/01.json',
-    className: 'w-auto h-[5.6525rem] lg:h-[7.4375rem] svg-scale-up-15',
-  },
-  aoede: {
-    path: '/assets/lottie/0Program1/0Program1-icons/02.json',
-    className: 'w-auto h-[6.8875rem] lg:h-[9.0625rem] svg-scale-up-15',
-  },
-  subjects: {
-    path: '/assets/lottie/0Program1/0Program1-icons/03.json',
-    className: 'w-auto h-[6.3175rem] lg:h-[8.3125rem] svg-scale-up-3',
-  },
-  hub: {
-    path: '/assets/lottie/0Program1/0Program1-icons/04.json',
-    className: 'w-auto h-[7.6475rem] lg:h-[10.0625rem] svg-scale-up-15',
-  },
-};
-
-const PillarIcon: React.FC<{ iconKey: PillarCard['iconKey'] }> = ({ iconKey }) => {
-  const cfg = PILLAR_ICON_PATHS[iconKey];
-  return (
+const PillarIcon: React.FC<{ card: PillarCard }> = ({ card }) => (
+  <div className="w-[6.5rem] h-[6.5rem] lg:w-[8.3125rem] lg:h-[8.3125rem] flex items-center justify-center overflow-visible">
     <LottieAnimation
-      path={cfg.path}
+      path={card.lottiePath}
       renderer="svg"
       loop
       autoplay
-      className={cfg.className}
+      className={`w-full h-full ${card.scaleClass || ''}`}
     />
-  );
-};
+  </div>
+);
 
 function mapRange(value: number, inMin: number, inMax: number, outMin: number, outMax: number) {
   const clamped = Math.max(inMin, Math.min(inMax, value));
@@ -62,13 +40,13 @@ function mapRange(value: number, inMin: number, inMax: number, outMin: number, o
  * - Outer height 500svh (pt-[100svh]) with pale secondary `.programs-bg` bottom 390svh
  * - 6 pure-white parallax clouds with exact reference weights/scales
  * - Synchronized 3D card flip handoff from HeroCard (rotateY 0->180) to Stacked Deck (-180->0)
- * - Clean scroll peel without extra nav bars
  */
 export const ProgramCardsSection: React.FC<ProgramCardsSectionProps> = ({
   secondaryColor = '#fff2b7',
-  onExploreTracks,
+  onExploreTutors,
   heroCardFlipRef,
   heroCardVerticalRef,
+  heroCardStickyRef,
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
   const scrollTrackRef = useRef<HTMLDivElement>(null);
@@ -108,12 +86,13 @@ export const ProgramCardsSection: React.FC<ProgramCardsSectionProps> = ({
 
     const ctx = gsap.context(() => {
       const heroFlipEl = heroCardFlipRef.current;
-      const heroVertEl = heroCardVerticalRef.current;
+      const heroStickyEl = heroCardStickyRef.current;
       const vh = window.innerHeight;
 
-      // Hero Card rises gently from lower half to center during initial scroll
-      if (heroVertEl) {
-        gsap.set(heroVertEl, { y: prefersReduced ? 0 : '18svh' });
+      // Exact reference wt scrub: HeroCard sticky container starts at y: -50% (peeking below hero illustration)
+      // and scrubs smoothly to y: 0% as the user scrolls from 0 to 100svh
+      if (heroStickyEl) {
+        gsap.set(heroStickyEl, { y: prefersReduced ? '0%' : '-50%' });
         ScrollTrigger.create({
           trigger: sectionEl,
           start: 'top top',
@@ -121,7 +100,8 @@ export const ProgramCardsSection: React.FC<ProgramCardsSectionProps> = ({
           scrub: true,
           onUpdate: (self) => {
             if (prefersReduced) return;
-            gsap.to(heroVertEl, { y: `${(1 - self.progress) * 18}svh`, duration: 0.2, overwrite: 'auto' });
+            const d = (1 - self.progress) * -50;
+            gsap.to(heroStickyEl, { y: `${d}%`, duration: 0.2, overwrite: 'auto' });
           },
         });
       }
@@ -251,7 +231,7 @@ export const ProgramCardsSection: React.FC<ProgramCardsSectionProps> = ({
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [heroCardFlipRef, heroCardVerticalRef]);
+  }, [heroCardFlipRef, heroCardVerticalRef, heroCardStickyRef]);
 
   const handleCardHover = (idx: number) => {
     const hoverEl = cardHoverRefs.current[idx];
@@ -372,10 +352,10 @@ export const ProgramCardsSection: React.FC<ProgramCardsSectionProps> = ({
                         cardSettleRefs.current[idx] = el;
                       }}
                       onClick={() => {
-                        if (idx === 2) onExploreTracks();
+                        if (idx === 2) onExploreTutors();
                       }}
                       style={{ backgroundColor: card.bgColor }}
-                      className={`flex items-center justify-between flex-col card py-11 lg:py-15 px-[1.25rem] lg:px-[3.125rem] shadow-lg will-change-transform ${
+                      className={`flex items-center justify-between flex-col card py-9 lg:py-12 px-[1.25rem] lg:px-[3.125rem] shadow-lg will-change-transform ${
                         idx === 2 ? 'cursor-pointer' : ''
                       }`}
                     >
@@ -387,7 +367,7 @@ export const ProgramCardsSection: React.FC<ProgramCardsSectionProps> = ({
                       </h4>
 
                       <div className="w-auto flex items-center justify-center my-2">
-                        <PillarIcon iconKey={card.iconKey} />
+                        <PillarIcon card={card} />
                       </div>
 
                       <p

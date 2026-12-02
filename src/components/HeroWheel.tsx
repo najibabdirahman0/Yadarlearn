@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROGRAM_TRACKS, ProgramTrack } from '../data/yadalearnData';
-import { LottieAnimation, LottiePatternMask } from './LottieAnimation';
+import { LottieAnimation, LottieAnimationHandle, LottiePatternMask } from './LottieAnimation';
 import { FullArrowIcon, OrganicChevronIcon, RoundIconButton } from './ScallopedButton';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -13,6 +13,8 @@ interface HeroWheelProps {
   onScrollToServices: () => void;
   heroCardFlipRef: React.RefObject<HTMLDivElement | null>;
   heroCardVerticalRef: React.RefObject<HTMLDivElement | null>;
+  heroCardStickyRef: React.RefObject<HTMLDivElement | null>;
+  isCurtainComplete?: boolean;
 }
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
@@ -110,6 +112,7 @@ const QuadrantZeroArtwork: React.FC<{ active: boolean; dir: number; onSelect: ()
   onSelect,
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
+  const kidNoPantsRef = useRef<LottieAnimationHandle>(null);
   const faceRef = useRef<SVGGElement>(null);
   const sunRef = useRef<SVGPathElement>(null);
   const scrollYRef = useRef(0);
@@ -195,8 +198,9 @@ const QuadrantZeroArtwork: React.FC<{ active: boolean; dir: number; onSelect: ()
           className="absolute top-[46.1%] left-[38.2%] w-[34.6%] h-auto z-10 pointer-events-none"
         />
 
-        {/* Exact Reference Flower Character + Polka Pattern Shorts (`top-[20.3%] left-[49.3%] w-[15%]`) */}
+        {/* Exact Reference Flower Character + Frame-Locked Polka Pattern Shorts (`top-[20.3%] left-[49.3%] w-[15%]`) */}
         <LottieAnimation
+          ref={kidNoPantsRef}
           path="/assets/lottie/program-0-to-3/kid_flower_nopants.json"
           renderer="svg"
           loop
@@ -206,6 +210,7 @@ const QuadrantZeroArtwork: React.FC<{ active: boolean; dir: number; onSelect: ()
         <LottiePatternMask
           path="/assets/lottie/program-0-to-3/kid_flower_pants.json"
           containerRef={stageRef}
+          syncSourceRef={kidNoPantsRef}
           active={active}
           useParallax
           lottieXPercent={0.493}
@@ -801,6 +806,8 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
   onScrollToServices,
   heroCardFlipRef,
   heroCardVerticalRef,
+  heroCardStickyRef,
+  isCurtainComplete = true,
 }) => {
   const activeTrack: ProgramTrack = PROGRAM_TRACKS[activeIndex];
   const heroSectionRef = useRef<HTMLElement>(null);
@@ -851,18 +858,35 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
     return () => window.clearInterval(timer);
   }, [activeIndex, onChangeIndex]);
 
+  // Elastic bounce-in on HeroCard (`c` starts at translate-y-[15vw]) when Curtain completes
+  useEffect(() => {
+    const el = heroCardVerticalRef.current;
+    if (!el || !isCurtainComplete) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gsap.killTweensOf(el);
+    gsap.to(el, {
+      y: 0,
+      duration: prefersReduced ? 0.01 : 0.9,
+      ease: 'elastic.out(1, 0.8)',
+    });
+  }, [isCurtainComplete, heroCardVerticalRef]);
+
   // Entrance & scroll hide/show for CarouselControls (`I1`)
   useEffect(() => {
     const wrap = controlsWrapRef.current;
-    if (!wrap) return;
+    if (!wrap || !isCurtainComplete) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
     const btns = wrap.querySelectorAll('button');
+
+    if (prefersReduced) {
+      gsap.set(btns, { y: '0%', autoAlpha: 1 });
+      return;
+    }
+
     gsap.fromTo(
       btns,
       { y: '100%', autoAlpha: 0 },
-      { y: '0%', autoAlpha: 1, ease: 'elastic.out(2, 0.8)', duration: 1, stagger: 0.1, delay: 0.2 }
+      { y: '0%', autoAlpha: 1, ease: 'elastic.out(2, 0.8)', duration: 1, stagger: 0.1, delay: 0.15 }
     );
 
     const onScroll = () => {
@@ -877,7 +901,7 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [isCurtainComplete]);
 
   // Rotate GSAP wheel cleanly along shortest path + stagger card contents
   useEffect(() => {
@@ -1042,6 +1066,32 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
           </div>
         </div>
 
+        {/* Exact Reference CarouselControls (`I1`) anchored inside Hero section */}
+        <div
+          ref={controlsWrapRef}
+          className="flex justify-between items-center absolute left-[50%] -translate-x-1/2 bottom-[calc(10svh+11.5625rem)] lg:bottom-[calc(10svh+3.5625rem)] w-[8.1875rem] lg:w-[59rem] z-30 pointer-events-none"
+        >
+          <RoundIconButton
+            aria-label="left"
+            onClick={() => rotateBy(-1)}
+            onEnterCallback={() => handleControlHover(-1)}
+            onLeaveCallback={() => handleControlHover(0)}
+            className="pointer-events-auto w-[3.5625rem] h-[3.5625rem] lg:w-15 lg:h-15 shadow-sm"
+          >
+            <FullArrowIcon className="rotate-180 w-6 lg:w-7 h-auto" />
+          </RoundIconButton>
+
+          <RoundIconButton
+            aria-label="right"
+            onClick={() => rotateBy(1)}
+            onEnterCallback={() => handleControlHover(1)}
+            onLeaveCallback={() => handleControlHover(0)}
+            className="pointer-events-auto w-[3.5625rem] h-[3.5625rem] lg:w-15 lg:h-15 shadow-sm"
+          >
+            <FullArrowIcon className="w-6 lg:w-7 h-auto" />
+          </RoundIconButton>
+        </div>
+
         {/* Pure White Drifting Cloud Foreground matching reference hero-carousel */}
         <svg
           aria-hidden="true"
@@ -1068,39 +1118,15 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
         </svg>
       </section>
 
-      {/* Carousel Controls & Sticky 3D Flip Hero Card */}
-      <div className="absolute top-0 left-0 w-full h-[200svh] z-40 pointer-events-none">
-        <div className="sticky top-0 h-[100svh] w-full flex justify-center items-center px-[1.25rem]">
-          {/* Exact Reference CarouselControls flanking center card */}
-          <div
-            ref={controlsWrapRef}
-            className="flex justify-between items-center absolute left-0 right-0 px-5 lg:px-0 lg:w-[58rem] lg:left-1/2 lg:-translate-x-1/2 top-[72%] lg:top-[58%] -translate-y-1/2 z-20 pointer-events-none"
-          >
-            <RoundIconButton
-              aria-label="left"
-              onClick={() => rotateBy(-1)}
-              onEnterCallback={() => handleControlHover(-1)}
-              onLeaveCallback={() => handleControlHover(0)}
-              className="pointer-events-auto w-[3.125rem] h-[3.125rem] lg:w-15 lg:h-15 shadow-sm"
-            >
-              <FullArrowIcon className="rotate-180 w-[1.25rem] lg:w-7 h-auto" />
-            </RoundIconButton>
-
-            <RoundIconButton
-              aria-label="right"
-              onClick={() => rotateBy(1)}
-              onEnterCallback={() => handleControlHover(1)}
-              onLeaveCallback={() => handleControlHover(0)}
-              className="pointer-events-auto w-[3.125rem] h-[3.125rem] lg:w-15 lg:h-15 shadow-sm"
-            >
-              <FullArrowIcon className="w-[1.25rem] lg:w-7 h-auto" />
-            </RoundIconButton>
-          </div>
-
-          {/* 3D Perspective Sticky Hero Card Container */}
+      {/* Exact Reference Sticky 3D Flip Hero Card (`wt`: pt-[100svh] h-[300svh] z-50, sticky starts y:-50% so card peeks below illustration) */}
+      <div className="absolute top-[0svh] left-0 w-full pt-[100svh] h-[300svh] z-50 pointer-events-none">
+        <div
+          ref={heroCardStickyRef}
+          className="sticky top-0 h-[100svh] w-full flex justify-center items-center px-[1.25rem]"
+        >
           <div
             ref={heroCardVerticalRef}
-            className="perspective-[1200px] will-change-transform z-30"
+            className="translate-y-[15vw] perspective-[1200px] will-change-transform z-30"
           >
             <div ref={heroCardFlipRef} className="backface-hidden will-change-transform">
               <div

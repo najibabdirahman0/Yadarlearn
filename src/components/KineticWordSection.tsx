@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 interface KineticWordSectionProps {
   activeTrackId?: ProgramTrack['id'];
   secondaryColor?: string;
+  isCurtainReady?: boolean;
   onAboutClick: () => void;
 }
 
@@ -341,11 +342,11 @@ const LineImageScene: React.FC = () => {
           scale: 1,
           ease: 'elastic.out(1.1, 1)',
           duration: 1,
-          delay: 0.45,
+          delay: 0.25,
           stagger: 0.1,
           scrollTrigger: {
             trigger: el,
-            start: 'top 80%',
+            start: 'top 95%',
             end: 'bottom top',
             toggleActions: 'play reverse play reverse',
           },
@@ -447,42 +448,42 @@ const LineImageScene: React.FC = () => {
           </g>
         </svg>
 
-        {/* Layer 1: Castle Lottie (`top-[14%] left-[43%] w-[39%]`) */}
-        <div ref={castleParallaxRef} className="absolute top-[14%] left-[43%] w-[39%]">
+        {/* Layer 1: Exact Reference Castle Lottie (`top-[14%] left-[43%] w-[39%]`) */}
+        <div ref={castleParallaxRef} className="absolute top-[14%] left-[43%] w-[39%] z-10">
           <LottieAnimation
             ref={castleRef}
             path="/assets/lottie/0Program1/castle.json"
             renderer="svg"
             loop
-            className="line-image-illu-group w-full h-auto z-10 opacity-100 pointer-events-none"
+            className="line-image-illu-group w-full h-auto opacity-100 pointer-events-none lottie-clean"
           />
         </div>
 
-        {/* Layer 2: Teddy Car Lottie (`bottom-[0%] left-[-11%] w-[74%] z-[14]`) */}
+        {/* Layer 2: Exact Reference Rolling Vehicle Lottie (`bottom-[0%] left-[-11%] w-[74%] z-[14]`) */}
         <LottieAnimation
           ref={teddyRef}
           path="/assets/lottie/0Program1/teddy-car.json"
           renderer="svg"
           loop
-          className="line-image-illu-group absolute bottom-[0%] left-[-11%] w-[74%] h-auto z-[14] opacity-100 pointer-events-none"
+          className="line-image-illu-group absolute bottom-[0%] left-[-11%] w-[74%] h-auto z-[14] opacity-100 pointer-events-none lottie-clean"
         />
 
-        {/* Layer 3: Cotillon Confetti Lottie (`bottom-[15%] left-[49%] w-[22%] z-[14]`) */}
+        {/* Layer 3: Exact Reference Confetti / Cotillon Lottie (`bottom-[15%] left-[49%] w-[22%] z-[14]`) */}
         <LottieAnimation
           ref={cotillonRef}
           path="/assets/lottie/0Program1/cotillon.json"
           renderer="svg"
           loop
-          className="line-image-illu-group absolute bottom-[15%] left-[49%] w-[22%] h-auto z-[14] opacity-100 pointer-events-none"
+          className="line-image-illu-group absolute bottom-[15%] left-[49%] w-[22%] h-auto z-[14] opacity-100 pointer-events-none lottie-clean"
         />
 
-        {/* Layer 4: Worm Lottie (`bottom-[23%] left-[50%] w-[45%] z-10`) */}
+        {/* Layer 4: Exact Reference Worm Lottie (`bottom-[23%] left-[50%] w-[45%] z-10`) */}
         <LottieAnimation
           ref={wormRef}
           path="/assets/lottie/0Program1/worm.json"
           renderer="svg"
           loop
-          className="line-image-illu-group absolute bottom-[23%] left-[50%] w-[45%] h-auto z-10 opacity-100 pointer-events-none"
+          className="line-image-illu-group absolute bottom-[23%] left-[50%] w-[45%] h-auto z-10 opacity-100 pointer-events-none lottie-clean"
         />
 
         {/* Foreground Line Art, Photo Cutout (`illu-0-to-3.webp`), Clouds & Pinwheel (`z-[12]`) */}
@@ -606,6 +607,7 @@ const LineImageScene: React.FC = () => {
 export const KineticWordSection: React.FC<KineticWordSectionProps> = ({
   activeTrackId = 'languages',
   secondaryColor = '#fff2b7',
+  isCurtainReady = true,
   onAboutClick,
 }) => {
   const words = KINETIC_SETS[activeTrackId].words;
@@ -673,13 +675,16 @@ export const KineticWordSection: React.FC<KineticWordSectionProps> = ({
         <SplitScale
           as="h3"
           mode="words"
+          ready={isCurtainReady}
           lines={[
-            'We bring clarity and curiosity to live learning,',
-            'supporting each student’s unique path to mastery.',
+            'Study smarter, no cap.',
+            'Live tutors plus 24/7',
+            'Aoede voice mentoring',
+            'built for real glow-ups.',
           ]}
           className="title-3 w-full max-lg:px-5 lg:max-w-[58.75rem] text-center mb-10 text-[#fd4401]"
         />
-        <ScallopedButton variant="cta-yellow" onClick={onAboutClick}>
+        <ScallopedButton variant="cta-yellow" ready={isCurtainReady} onClick={onAboutClick}>
           About YadaLearn
         </ScallopedButton>
       </div>

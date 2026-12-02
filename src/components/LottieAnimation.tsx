@@ -11,6 +11,7 @@ export interface LottieAnimationHandle {
   stop: () => void;
   readonly element: HTMLDivElement | null;
   readonly lottie: AnimationItem | null;
+  readonly isReady: boolean;
   readonly ready: Promise<void>;
 }
 
@@ -18,6 +19,7 @@ interface LottieAnimationProps {
   path: string;
   className?: string;
   renderer?: 'svg' | 'canvas';
+  preserveAspectRatio?: string;
   loop?: boolean;
   autoplay?: boolean;
   active?: boolean;
@@ -31,6 +33,7 @@ export const LottieAnimation = React.forwardRef<LottieAnimationHandle, LottieAni
       path,
       className = '',
       renderer = 'svg',
+      preserveAspectRatio = 'xMidYMid meet',
       loop = true,
       autoplay = false,
       active,
@@ -80,6 +83,9 @@ export const LottieAnimation = React.forwardRef<LottieAnimationHandle, LottieAni
         get lottie() {
           return animRef.current;
         },
+        get isReady() {
+          return isLoadedRef.current;
+        },
         get ready() {
           return readyPromiseRef.current;
         },
@@ -87,7 +93,7 @@ export const LottieAnimation = React.forwardRef<LottieAnimationHandle, LottieAni
       [play, pause, stop]
     );
 
-    // Load Lottie JSON once per path/renderer/loop/autoplay
+    // Load Lottie JSON once per path/renderer/loop/autoplay/aspectRatio
     useEffect(() => {
       const container = containerRef.current;
       if (!container) return;
@@ -106,30 +112,39 @@ export const LottieAnimation = React.forwardRef<LottieAnimationHandle, LottieAni
         loop,
         autoplay: shouldAutoplay,
         path,
+        rendererSettings:
+          renderer === 'svg'
+            ? { preserveAspectRatio, progressiveLoad: false }
+            : { preserveAspectRatio },
       });
 
       animRef.current = anim;
 
-      const handleDataReady = () => {
+      const handleReady = () => {
+        if (isLoadedRef.current) return;
         isLoadedRef.current = true;
-        readyResolveRef.current?.();
-        if (prefersReduced) {
-          anim.goToAndStop(0, true);
+        try {
+          if (prefersReduced || !shouldAutoplay) {
+            anim.goToAndStop(0, true);
+          }
+        } catch {
+          // Ignore if destroyed concurrently
         }
+        readyResolveRef.current?.();
       };
 
-      anim.addEventListener('data_ready', handleDataReady);
+      anim.addEventListener('DOMLoaded', handleReady);
       if (shouldAutoplay) {
         onIsPlayingChange?.(true);
       }
 
       return () => {
-        anim.removeEventListener('data_ready', handleDataReady);
+        anim.removeEventListener('DOMLoaded', handleReady);
         anim.destroy();
         animRef.current = null;
         isLoadedRef.current = false;
       };
-    }, [path, renderer, loop, autoplay, active === undefined]);
+    }, [path, renderer, preserveAspectRatio, loop, autoplay, active === undefined]);
 
     // Reactively sync `active` prop when controlled externally
     useEffect(() => {
@@ -191,6 +206,7 @@ export const LottieAnimation = React.forwardRef<LottieAnimationHandle, LottieAni
 interface LottiePatternMaskProps {
   path: string;
   containerRef: React.RefObject<HTMLDivElement | null>;
+  syncSourceRef?: React.RefObject<LottieAnimationHandle | null>;
   className?: string;
   patternClassName?: string;
   lottieXPercent: number;
@@ -202,13 +218,15 @@ interface LottiePatternMaskProps {
 }
 
 /**
- * Exact `LottiePatternAnimation` port from reference (`LottiePattern.js`):
- * Renders a hidden canvas-based Lottie mask and composites the cobalt-and-aqua polka dot
- * pattern strictly inside the animated garment silhouette.
+ * Exact `LottiePatternAnimation` port with optional master-slave `syncSourceRef` frame locking:
+ * When `syncSourceRef` is supplied, every `enterFrame` of the master character Lottie drives
+ * `pantsAnim.goToAndStop(master.currentFrame, true)` synchronously so the patterned pants
+ * never lag, drag, or desync from the character body.
  */
 export const LottiePatternMask: React.FC<LottiePatternMaskProps> = ({
   path,
   containerRef,
+  syncSourceRef,
   className = '',
   patternClassName = '',
   lottieXPercent,
@@ -220,65 +238,65 @@ export const LottiePatternMask: React.FC<LottiePatternMaskProps> = ({
 }) => {
   const lottieHandleRef = useRef<LottieAnimationHandle>(null);
   const displayCanvasRef = useRef<HTMLCanvasElement>(null);
-  const patternCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const patternTileRef = useRef<HTMLCanvasElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(Boolean(active));
   const [patternReady, setPatternReady] = useState(false);
 
-  // Build offscreen polka-dot pattern tile canvas matching reference PatternCanvas
+  // Build seamless 180x180 repeatable polka-dot tile so parallax wrapping never clips top edges
   const rebuildPattern = useCallback(() => {
-    const parent = containerRef.current;
-    if (!parent) return;
-
-    const w = Math.max(1, parent.clientWidth);
-    const h = Math.max(1, parent.clientHeight);
-    if (!patternCanvasRef.current) {
-      patternCanvasRef.current = document.createElement('canvas');
+    if (!patternTileRef.current) {
+      patternTileRef.current = document.createElement('canvas');
     }
-    const pCanvas = patternCanvasRef.current;
-    pCanvas.width = w;
-    pCanvas.height = h;
+    const tile = patternTileRef.current;
+    tile.width = 180;
+    tile.height = 180;
 
-    const ctx = pCanvas.getContext('2d');
+    const ctx = tile.getContext('2d');
     if (!ctx) return;
 
-    const stepX = 180;
-    const stepY = 180;
     const b = 60;
     const y = b / 2;
     const dots = [
       { cx: 0, cy: 0, r: 20 },
       { cx: b, cy: 0, r: 20 },
       { cx: b * 2, cy: 0, r: 20 },
+      { cx: b * 3, cy: 0, r: 20 },
       { cx: y, cy: b, r: 20 },
       { cx: b + y, cy: b, r: 20 },
       { cx: b * 2 + y, cy: b, r: 20 },
+      { cx: -y, cy: b, r: 20 },
       { cx: 0, cy: b * 2, r: 20 },
       { cx: b, cy: b * 2, r: 20 },
       { cx: b * 2, cy: b * 2, r: 20 },
+      { cx: b * 3, cy: b * 2, r: 20 },
+      { cx: y, cy: b * 3, r: 20 },
+      { cx: b + y, cy: b * 3, r: 20 },
+      { cx: b * 2 + y, cy: b * 3, r: 20 },
+      { cx: -y, cy: b * 3, r: 20 },
+      { cx: 0, cy: b * 3, r: 20 },
+      { cx: b, cy: b * 3, r: 20 },
+      { cx: b * 2, cy: b * 3, r: 20 },
+      { cx: b * 3, cy: b * 3, r: 20 },
     ];
 
     ctx.fillStyle = '#006CFF';
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, 180, 180);
     ctx.fillStyle = '#00D7D2';
 
-    for (let row = 0; row < h + stepY; row += stepY) {
-      for (let col = 0; col < w + stepX; col += stepX) {
-        dots.forEach((dot) => {
-          ctx.beginPath();
-          ctx.arc(col + dot.cx, row + dot.cy, dot.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-    }
+    dots.forEach((dot) => {
+      ctx.beginPath();
+      ctx.arc(dot.cx, dot.cy, dot.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
     setPatternReady(true);
-  }, [containerRef]);
+  }, []);
 
   const drawMaskedFrame = useCallback(() => {
     const canvas = displayCanvasRef.current;
-    const pCanvas = patternCanvasRef.current;
+    const tile = patternTileRef.current;
     const handle = lottieHandleRef.current;
-    if (!canvas || !pCanvas || !handle?.lottie) return;
+    if (!canvas || !tile || !handle?.lottie) return;
 
     const lottieCanvas = handle.lottie.renderer?.canvasContext?.canvas as HTMLCanvasElement | undefined;
     if (!lottieCanvas || !lottieCanvas.width || !lottieCanvas.height) return;
@@ -286,7 +304,7 @@ export const LottiePatternMask: React.FC<LottiePatternMaskProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const scrollOffset = useParallax ? window.scrollY * 0.25 : 0;
+    const scrollOffset = useParallax ? (window.scrollY * 0.25) % 180 : 0;
     const dx = canvas.width * lottieXPercent;
     const dy = canvas.height * lottieYPercent;
     const dw = canvas.width * lottieWidthPercent;
@@ -294,45 +312,116 @@ export const LottiePatternMask: React.FC<LottiePatternMaskProps> = ({
 
     ctx.save();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(pCanvas, 0, scrollOffset % 180);
+
+    const pattern = ctx.createPattern(tile, 'repeat');
+    if (pattern) {
+      ctx.save();
+      ctx.translate(0, scrollOffset);
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, -scrollOffset, canvas.width, canvas.height + 180);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#006CFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(lottieCanvas, dx, dy, dw, dh);
     ctx.restore();
   }, [lottieXPercent, lottieYPercent, lottieWidthPercent, useParallax]);
 
+  const safeResizeLottie = useCallback(() => {
+    const handle = lottieHandleRef.current;
+    const anim = handle?.lottie;
+    if (!handle?.isReady || !anim?.isLoaded || !anim.renderer?.canvasContext?.canvas) return;
+    try {
+      anim.resize();
+    } catch {
+      // Canvas renderer not ready yet
+    }
+  }, []);
+
   useEffect(() => {
+    const parent = containerRef.current;
     const syncSize = () => {
-      const parent = containerRef.current;
+      const p = containerRef.current;
       const canvas = displayCanvasRef.current;
-      if (!parent || !canvas) return;
-      canvas.width = Math.max(1, parent.clientWidth);
-      canvas.height = Math.max(1, parent.clientHeight);
+      if (!p || !canvas || p.clientWidth === 0 || p.clientHeight === 0) return;
+      canvas.width = p.clientWidth;
+      canvas.height = p.clientHeight;
+      safeResizeLottie();
       rebuildPattern();
       drawMaskedFrame();
     };
 
     syncSize();
+    let ro: ResizeObserver | null = null;
+    if (parent && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(syncSize);
+      ro.observe(parent);
+    }
     window.addEventListener('resize', syncSize);
-    return () => window.removeEventListener('resize', syncSize);
-  }, [containerRef, rebuildPattern, drawMaskedFrame]);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncSize);
+    };
+  }, [containerRef, rebuildPattern, drawMaskedFrame, safeResizeLottie]);
 
+  // Master-slave frame-lock when `syncSourceRef` is provided; standalone otherwise
   useEffect(() => {
     let cancelled = false;
-    lottieHandleRef.current?.ready.then(() => {
+    let slaveAnim: AnimationItem | null = null;
+    let masterAnim: AnimationItem | null = null;
+
+    const onSlaveFrame = () => {
       if (!cancelled) drawMaskedFrame();
+    };
+
+    const onMasterFrame = () => {
+      if (cancelled || !masterAnim || !slaveAnim) return;
+      try {
+        slaveAnim.goToAndStop(masterAnim.currentFrame, true);
+        drawMaskedFrame();
+      } catch {
+        // Ignore transient destruction
+      }
+    };
+
+    const slaveReady = lottieHandleRef.current?.ready ?? Promise.resolve();
+    const masterReady = syncSourceRef?.current?.ready ?? Promise.resolve();
+
+    Promise.all([slaveReady, masterReady]).then(() => {
+      if (cancelled) return;
+      slaveAnim = lottieHandleRef.current?.lottie || null;
+      masterAnim = syncSourceRef?.current?.lottie || null;
+
+      safeResizeLottie();
+      if (syncSourceRef && masterAnim && slaveAnim) {
+        slaveAnim.goToAndStop(masterAnim.currentFrame, true);
+        drawMaskedFrame();
+        masterAnim.addEventListener('enterFrame', onMasterFrame);
+      } else {
+        drawMaskedFrame();
+        slaveAnim?.addEventListener('enterFrame', onSlaveFrame);
+      }
     });
+
     return () => {
       cancelled = true;
+      masterAnim?.removeEventListener('enterFrame', onMasterFrame);
+      slaveAnim?.removeEventListener('enterFrame', onSlaveFrame);
     };
-  }, [drawMaskedFrame]);
+  }, [syncSourceRef, drawMaskedFrame, safeResizeLottie]);
 
+  // Keep standalone or scroll-parallax pattern crisp
   useEffect(() => {
+    if (syncSourceRef) return;
     if (!isPlaying || !patternReady) return;
     gsap.ticker.add(drawMaskedFrame);
     return () => {
       gsap.ticker.remove(drawMaskedFrame);
     };
-  }, [isPlaying, patternReady, drawMaskedFrame]);
+  }, [syncSourceRef, isPlaying, patternReady, drawMaskedFrame]);
 
   return (
     <>
@@ -340,10 +429,10 @@ export const LottiePatternMask: React.FC<LottiePatternMaskProps> = ({
         ref={lottieHandleRef}
         path={path}
         renderer="canvas"
-        loop
+        loop={!syncSourceRef}
         autoplay={false}
-        active={active}
-        useTrigger={useTrigger}
+        active={syncSourceRef ? undefined : active}
+        useTrigger={syncSourceRef ? false : useTrigger}
         onIsPlayingChange={setIsPlaying}
         className={className}
       />

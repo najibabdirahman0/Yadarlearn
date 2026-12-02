@@ -241,7 +241,7 @@ export const GettingStartedSection: React.FC<GettingStartedSectionProps> = ({
         <div className="flex justify-center">
           <div className="flex flex-col items-start justify-start max-lg:mb-[4.6875rem]">
             <h2 className="lg:w-[24.8125rem] title-4 text-black mb-[1.875rem] lg:mb-10">
-              We understand starting a new study routine is a big step, so we made the process quick, clear, and collaborative.
+              Starting fresh feels simple when every tutor, voice tool, and family progress link lives in one welcoming place.
             </h2>
             <ScallopedButton
               variant="cta-blue"

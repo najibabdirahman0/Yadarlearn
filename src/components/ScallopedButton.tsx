@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -52,57 +52,36 @@ interface ScallopedButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElem
   isInThreshold?: string;
   controlledIn?: boolean;
   inDelay?: number;
+  ready?: boolean;
 }
 
 /**
- * Exact reference Cta component (Cta-DofKrNeo.js):
- * Crisp SVG rounded pill inside a 140x140 viewBox that elastically morphs toward a
- * circular bubble on hover using GSAP interpolated path updates (zero MorphSVG plugin needed).
+ * Exact reference Cta component (`Cta-DofKrNeo.js`):
+ * Crisp SVG rounded pill inside an overflow-visible 140x140 viewBox that elastically
+ * morphs into a circular bubble on hover/touch via ResizeObserver-calibrated GSAP paths.
  */
 export const ScallopedButton: React.FC<ScallopedButtonProps> = ({
   variant = 'cta-blue',
   children,
   className = '',
   scrollReveal = true,
-  isInThreshold = '75%',
+  isInThreshold = '82%',
   controlledIn,
   inDelay = 0,
+  ready = true,
   ...props
 }) => {
   const btnRef = useRef<HTMLButtonElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const morphProgressRef = useRef({ t: 0 });
-  const [dims, setDims] = useState({ height: 59, y: 40.5, rx: 33, x: 5 });
-  const dimsRef = useRef(dims);
-  dimsRef.current = dims;
+  const dimsRef = useRef({ height: 59, y: 40.5, rx: 33, x: 5 });
 
   const ctaClass = VARIANT_TO_CLASS[variant] || 'cta-blue';
-
-  useEffect(() => {
-    const measure = () => {
-      const el = btnRef.current;
-      if (!el || el.offsetWidth === 0) return;
-      const hRatio = ((el.offsetHeight * (13 / 14)) * 130) / el.offsetWidth;
-      const yVal = (140 - hRatio) / 2;
-      const rxVal = (hRatio * 33) / 59;
-      setDims({ height: hRatio, y: yVal, x: 5, rx: rxVal });
-    };
-
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [children]);
 
   useEffect(() => {
     const el = btnRef.current;
     const pEl = pathRef.current;
     if (!el || !pEl) return;
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      gsap.set(el, { scale: 1 });
-      return;
-    }
 
     const applyMorph = () => {
       const t = morphProgressRef.current.t;
@@ -113,12 +92,38 @@ export const ScallopedButton: React.FC<ScallopedButtonProps> = ({
       pEl.setAttribute('d', buildRoundedRectPath(5, curY, 130, curH, curRx));
     };
 
+    const measure = () => {
+      if (!el || el.offsetWidth === 0) return;
+      const hRatio = ((el.offsetHeight * (13 / 14)) * 130) / el.offsetWidth;
+      const yVal = (140 - hRatio) / 2;
+      const rxVal = (hRatio * 33) / 59;
+      dimsRef.current = { height: hRatio, y: yVal, x: 5, rx: rxVal };
+      applyMorph();
+    };
+
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', measure);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measure).catch(() => {});
+    }
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      gsap.set(el, { scale: 1 });
+      return () => {
+        ro?.disconnect();
+        window.removeEventListener('resize', measure);
+      };
+    }
+
     const onEnter = () => {
       gsap.killTweensOf(morphProgressRef.current);
       gsap.to(morphProgressRef.current, {
         t: 1,
-        duration: 0.9,
-        ease: 'elastic.out(0.8, 0.8)',
+        duration: 0.85,
+        ease: 'elastic.out(0.85, 0.72)',
         onUpdate: applyMorph,
       });
     };
@@ -127,16 +132,20 @@ export const ScallopedButton: React.FC<ScallopedButtonProps> = ({
       gsap.killTweensOf(morphProgressRef.current);
       gsap.to(morphProgressRef.current, {
         t: 0,
-        duration: 0.9,
-        ease: 'elastic.out(1.2, 1)',
+        duration: 0.85,
+        ease: 'elastic.out(1.2, 0.9)',
         onUpdate: applyMorph,
       });
     };
 
     const ctx = gsap.context(() => {
       if (!scrollReveal && controlledIn === undefined) {
-        gsap.set(el, { scale: 1 });
+        gsap.set(el, { scale: 1, transformOrigin: 'center center' });
       } else if (controlledIn === undefined && scrollReveal) {
+        if (!ready) {
+          gsap.set(el, { scale: 0, transformOrigin: 'center center' });
+          return;
+        }
         gsap.set(el, { scale: 0, transformOrigin: 'center center' });
         gsap.fromTo(
           el,
@@ -144,7 +153,7 @@ export const ScallopedButton: React.FC<ScallopedButtonProps> = ({
           {
             scale: 1,
             duration: 1,
-            ease: 'elastic.out(1.2, 1)',
+            ease: 'elastic.out(1.2, 0.9)',
             scrollTrigger: {
               trigger: el,
               start: `top ${isInThreshold}`,
@@ -165,12 +174,14 @@ export const ScallopedButton: React.FC<ScallopedButtonProps> = ({
 
     return () => {
       ctx.revert();
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
       el.removeEventListener('mouseenter', onEnter);
       el.removeEventListener('mouseleave', onLeave);
       el.removeEventListener('touchstart', onEnter);
       el.removeEventListener('touchend', onLeave);
     };
-  }, [scrollReveal, isInThreshold, controlledIn !== undefined]);
+  }, [scrollReveal, isInThreshold, controlledIn, ready, children]);
 
   useEffect(() => {
     if (controlledIn === undefined || !btnRef.current) return;
@@ -185,30 +196,32 @@ export const ScallopedButton: React.FC<ScallopedButtonProps> = ({
       scale: controlledIn ? 1 : 0,
       delay: controlledIn ? inDelay : 0,
       duration: 1,
-      ease: 'elastic.out(1.2, 1)',
+      ease: 'elastic.out(1.2, 0.9)',
     });
   }, [controlledIn, inDelay]);
-
-  const restPath = buildRoundedRectPath(dims.x, dims.y, 130, dims.height, dims.rx);
 
   return (
     <button
       ref={btnRef}
       type="button"
       {...props}
-      className={`btn relative flex items-center justify-center px-[1.5625rem] lg:px-[1.75rem] whitespace-nowrap shrink-0 will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2668fd] ${ctaClass} ${className}`}
+      className={`btn relative flex items-center justify-center overflow-visible px-[1.5625rem] lg:px-[1.75rem] whitespace-nowrap shrink-0 will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2668fd] ${ctaClass} ${className}`}
     >
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute top-[50%] left-[50%] w-[calc(14.893/13*100%)] h-auto translate-x-[-50%] translate-y-[-50%]"
+        className="pointer-events-none overflow-visible absolute top-[50%] left-[50%] w-[calc(14.893/13*100%)] h-auto translate-x-[-50%] translate-y-[-50%]"
         width="140"
         height="140"
         viewBox="0 0 140 140"
         fill="none"
       >
-        <path ref={pathRef} d={restPath} className="cta-rect" />
+        <path
+          ref={pathRef}
+          d="M5,40.5 L135,40.5 C135,40.5 135,40.5 135,73.5 L135,73.5 C135,99.5 135,99.5 102,99.5 L38,99.5 C5,99.5 5,99.5 5,73.5 L5,66.5 C5,40.5 5,40.5 5,40.5 Z"
+          className="cta-rect"
+        />
       </svg>
-      <span className="relative block">{children}</span>
+      <span className="relative z-10 block">{children}</span>
     </button>
   );
 };
@@ -269,7 +282,7 @@ export const RoundIconButton: React.FC<RoundIconButtonProps> = ({
 };
 
 /**
- * Exact 4 Cloud Shapes extracted from Cloud.js with exact GSAP scale pop + scrub parallax (-150%*weight -> +150%*weight).
+ * Exact 4 Cloud Shapes extracted from Cloud.js with exact GSAP scale pop + scrub parallax.
  */
 export const FloatingCloudShape: React.FC<{
   className?: string;

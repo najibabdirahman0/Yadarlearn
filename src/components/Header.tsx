@@ -5,28 +5,37 @@ import { BrandMark } from './BrandMark';
 import { ScallopedButton, RoundIconButton, OrganicChevronIcon } from './ScallopedButton';
 import { PROGRAM_TRACKS, GENERATED_IMAGES, ProgramTrack } from '../data/yadalearnData';
 
-export type ModalKind = 'get-started' | 'explore-tracks' | 'about' | 'faq' | 'contact' | 'plans' | null;
+export type PageRoute = 'home' | 'our-story' | 'faq' | 'plans-tutors' | 'contact' | 'get-started';
 
 interface HeaderProps {
   activeTrack: ProgramTrack;
+  currentPage: PageRoute;
   logoColor?: string;
   onSelectTrack: (trackId: ProgramTrack['id']) => void;
-  onOpenModal: (modal: ModalKind) => void;
+  onNavigatePage: (page: PageRoute) => void;
+  onOpenGetStarted: () => void;
 }
 
-const ABOUT_MENU_ITEMS: { label: string; modal: ModalKind; preview: string }[] = [
-  { label: 'Our Story', modal: 'about', preview: GENERATED_IMAGES.storyNav },
-  { label: 'Aoede Voice AI', modal: 'about', preview: GENERATED_IMAGES.aoedeVoice },
-  { label: 'FAQ', modal: 'faq', preview: GENERATED_IMAGES.faqNav },
-  { label: 'Membership Plans', modal: 'plans', preview: GENERATED_IMAGES.languagesTrack },
-  { label: 'Contact', modal: 'contact', preview: GENERATED_IMAGES.contactNav },
+const ABOUT_MENU_ITEMS: {
+  label: string;
+  page: PageRoute;
+  trackId?: ProgramTrack['id'];
+  preview: string;
+}[] = [
+  { label: 'Our Story', page: 'our-story', preview: GENERATED_IMAGES.storyNav },
+  { label: 'Aoede Voice AI', page: 'home', trackId: 'aoede', preview: GENERATED_IMAGES.aoedeVoice },
+  { label: 'FAQ', page: 'faq', preview: GENERATED_IMAGES.faqNav },
+  { label: 'Plans & Tutors', page: 'plans-tutors', preview: GENERATED_IMAGES.languagesTrack },
+  { label: 'Contact', page: 'contact', preview: GENERATED_IMAGES.contactNav },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
   activeTrack,
+  currentPage,
   logoColor = '#2668fd',
   onSelectTrack,
-  onOpenModal,
+  onNavigatePage,
+  onOpenGetStarted,
 }) => {
   const [openMenu, setOpenMenu] = useState<'programs' | 'about' | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number>(0);
@@ -132,20 +141,25 @@ export const Header: React.FC<HeaderProps> = ({
         className="mr-auto pointer-events-auto flex flex-col justify-center relative z-20 -mt-[0.15rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2668fd]"
         onClick={(e) => {
           e.preventDefault();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
           setOpenMenu(null);
+          setMobileMenuOpen(false);
+          if (currentPage !== 'home') {
+            onNavigatePage('home');
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
         }}
       >
         <BrandMark size="header" accentColor={logoColor} />
       </a>
 
-      {/* Mobile Menu Trigger */}
+      {/* Mobile Menu Trigger — visible exclusively on minimized/mobile viewports */}
       <button
         type="button"
         aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={mobileMenuOpen}
         onClick={() => setMobileMenuOpen((prev) => !prev)}
-        className="lg:hidden pointer-events-auto btn-round bg-white shadow-md text-[#2668fd] relative z-20"
+        className="lg:!hidden pointer-events-auto btn-round bg-white shadow-md text-[#2668fd] relative z-20"
       >
         {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
       </button>
@@ -190,20 +204,24 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               {PROGRAM_TRACKS.map((track, idx) => (
-                <div key={track.id} className="my-1">
+                <div key={track.id} className="my-1.5">
                   <button
                     type="button"
                     onMouseEnter={() => setHoveredIndex(idx)}
                     onClick={() => {
-                      onSelectTrack(track.id);
                       setOpenMenu(null);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      onSelectTrack(track.id);
+                      if (currentPage !== 'home') {
+                        onNavigatePage('home');
+                      } else {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
                     }}
                     className="flex items-center height-nav-item group cursor-pointer text-left"
                   >
                     <span
                       className={`nav-item transition-colors ${
-                        activeTrack.id === track.id
+                        currentPage === 'home' && activeTrack.id === track.id
                           ? 'text-[#2668fd]'
                           : 'text-[#fd4401] group-hover:text-[#2668fd]'
                       }`}
@@ -245,17 +263,26 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               {ABOUT_MENU_ITEMS.map((item, idx) => (
-                <div key={item.label} className="my-1">
+                <div key={item.label} className="my-1.5">
                   <button
                     type="button"
                     onMouseEnter={() => setHoveredIndex(idx)}
                     onClick={() => {
-                      onOpenModal(item.modal);
                       setOpenMenu(null);
+                      if (item.trackId) {
+                        onSelectTrack(item.trackId);
+                      }
+                      onNavigatePage(item.page);
                     }}
                     className="flex items-center height-nav-item group cursor-pointer text-left"
                   >
-                    <span className="nav-item text-[#fd4401] group-hover:text-[#2668fd] transition-colors">
+                    <span
+                      className={`nav-item transition-colors ${
+                        currentPage === item.page && !item.trackId
+                          ? 'text-[#2668fd]'
+                          : 'text-[#fd4401] group-hover:text-[#2668fd]'
+                      }`}
+                    >
                       {item.label}
                     </span>
                   </button>
@@ -306,11 +333,13 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => {
                 setOpenMenu(null);
-                onOpenModal('explore-tracks');
+                onNavigatePage('plans-tutors');
               }}
-              className="whitespace-nowrap cursor-pointer"
+              className={`whitespace-nowrap cursor-pointer transition-colors ${
+                currentPage === 'plans-tutors' ? 'text-[#2668fd]' : ''
+              }`}
             >
-              Study Paths
+              Tutors
             </button>
           </li>
         </ul>
@@ -322,7 +351,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="relative z-10 lg:ml-1 mr-1 lg:mr-2"
           onClick={() => {
             setOpenMenu(null);
-            onOpenModal('get-started');
+            onOpenGetStarted();
           }}
           aria-label="Get started with YadaLearn"
         >
@@ -335,7 +364,7 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Contact YadaLearn"
             onClick={() => {
               setOpenMenu(null);
-              onOpenModal('contact');
+              onNavigatePage('contact');
             }}
             className="bg-white"
           >
@@ -370,7 +399,11 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => {
                   onSelectTrack(track.id);
                   setMobileMenuOpen(false);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  if (currentPage !== 'home') {
+                    onNavigatePage('home');
+                  } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
                 }}
                 className="flex items-center justify-between text-left py-1.5"
               >
@@ -384,27 +417,27 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenModal('explore-tracks');
+                  onNavigatePage('plans-tutors');
                 }}
                 className="py-2.5 px-3 rounded-xl bg-[#f3efe0] text-left"
               >
-                Study Paths
+                Tutors &amp; Plans
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenModal('about');
+                  onNavigatePage('our-story');
                 }}
                 className="py-2.5 px-3 rounded-xl bg-[#f3efe0] text-left"
               >
-                Our Story &amp; Aoede
+                Our Story
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenModal('faq');
+                  onNavigatePage('faq');
                 }}
                 className="py-2.5 px-3 rounded-xl bg-[#f3efe0] text-left"
               >
@@ -414,7 +447,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenModal('contact');
+                  onNavigatePage('contact');
                 }}
                 className="py-2.5 px-3 rounded-xl bg-[#f3efe0] text-left"
               >
@@ -427,7 +460,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="w-full mt-2"
               onClick={() => {
                 setMobileMenuOpen(false);
-                onOpenModal('get-started');
+                onOpenGetStarted();
               }}
             >
               Get started
