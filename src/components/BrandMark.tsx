@@ -7,8 +7,8 @@ interface BrandMarkProps {
 }
 
 /**
- * Official YadaLearn logo retrieved directly from the YadaLearn repository (`/public/yadalearn-logo.png`).
- * Placed unboxed on the page exactly like the reference brand mark, transitioning smoothly in color with scroll sections.
+ * Official YadaLearn logo (`/public/yadalearn-logo.png`).
+ * Placed unboxed on the page, transitioning smoothly in color across scroll sections.
  */
 export const BrandMark: React.FC<BrandMarkProps> = ({
   className = '',

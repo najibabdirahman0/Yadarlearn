@@ -10,14 +10,12 @@ interface SplitScaleProps {
   as?: 'h1' | 'h2' | 'h3' | 'p';
   mode?: 'lines' | 'words';
   delay?: number;
-  ready?: boolean;
   style?: React.CSSProperties;
 }
 
 /**
  * GSAP ScrollTrigger typography reveal mirroring the reference SplitScale component:
- * Each word/line scales vertically from bottom center with an elastic spring (elastic.out(1.2, 0.8))
- * and generous vertical clearance so wrapped condensed lines never overlap.
+ * Each word/line scales vertically from bottom center with an elastic spring (elastic.out(1.2, 0.8)).
  */
 export const SplitScale: React.FC<SplitScaleProps> = ({
   lines,
@@ -25,10 +23,10 @@ export const SplitScale: React.FC<SplitScaleProps> = ({
   as: Tag = 'h2',
   mode = 'words',
   delay = 0,
-  ready = true,
   style,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const linesKey = lines.join('\n');
 
   useEffect(() => {
     const el = containerRef.current;
@@ -43,8 +41,7 @@ export const SplitScale: React.FC<SplitScaleProps> = ({
       const lineNodes = el.querySelectorAll<HTMLElement>('[data-split-line]');
       const unitNodes = el.querySelectorAll<HTMLElement>('[data-split-unit]');
 
-      gsap.set(unitNodes, { transformOrigin: 'bottom center', scaleY: 0, y: '115%' });
-      if (!ready) return;
+      gsap.set(unitNodes, { transformOrigin: 'bottom center', scaleY: 0, y: '15%' });
 
       ScrollTrigger.create({
         trigger: el,
@@ -57,14 +54,14 @@ export const SplitScale: React.FC<SplitScaleProps> = ({
               gsap.killTweensOf(words);
               gsap.fromTo(
                 words,
-                { scaleY: 0, y: '115%' },
+                { scaleY: 0, y: '15%' },
                 {
                   scaleY: 1,
                   y: 0,
-                  ease: 'elastic.out(1.2, 0.8)',
-                  duration: 1,
-                  stagger: 0.08,
-                  delay: delay + lineIdx * 0.09,
+                  ease: 'elastic.out(1.1, 0.85)',
+                  duration: 0.85,
+                  stagger: 0.04,
+                  delay: delay + lineIdx * 0.06,
                 }
               );
             });
@@ -72,13 +69,13 @@ export const SplitScale: React.FC<SplitScaleProps> = ({
             gsap.killTweensOf(unitNodes);
             gsap.fromTo(
               unitNodes,
-              { scaleY: 0, y: '115%' },
+              { scaleY: 0, y: '15%' },
               {
                 scaleY: 1,
                 y: 0,
-                ease: 'elastic.out(1.2, 0.8)',
-                duration: 1,
-                stagger: 0.1,
+                ease: 'elastic.out(1.1, 0.85)',
+                duration: 0.9,
+                stagger: 0.08,
                 delay,
               }
             );
@@ -89,26 +86,26 @@ export const SplitScale: React.FC<SplitScaleProps> = ({
           gsap.to(unitNodes, {
             scaleY: 1,
             y: 0,
-            ease: 'elastic.out(1.2, 0.8)',
-            duration: 0.9,
-            stagger: 0.06,
+            ease: 'elastic.out(1.1, 0.85)',
+            duration: 0.8,
+            stagger: 0.04,
           });
         },
         onLeaveBack: () => {
           gsap.killTweensOf(unitNodes);
           gsap.to(unitNodes, {
             scaleY: 0,
-            y: '115%',
+            y: '15%',
             ease: 'expo.out',
-            duration: 0.6,
-            stagger: 0.04,
+            duration: 0.5,
+            stagger: 0.03,
           });
         },
       });
     }, containerRef);
 
     return () => ctx.revert();
-  }, [lines, mode, delay, ready]);
+  }, [linesKey, mode, delay]);
 
   return (
     <div ref={containerRef} className="overflow-visible">
@@ -117,14 +114,14 @@ export const SplitScale: React.FC<SplitScaleProps> = ({
           <span
             key={`${line}-${lIdx}`}
             data-split-line
-            className="block py-[0.04em]"
+            className="block"
           >
             {mode === 'words' ? (
               line.split(' ').map((word, wIdx, arr) => (
                 <React.Fragment key={`${word}-${wIdx}`}>
                   <span
                     data-split-unit
-                    className="inline-block will-change-transform whitespace-nowrap"
+                    className="inline-block will-change-transform"
                   >
                     {word}
                   </span>

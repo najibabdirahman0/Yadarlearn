@@ -13,7 +13,6 @@ interface HeroWheelProps {
   onScrollToServices: () => void;
   heroCardFlipRef: React.RefObject<HTMLDivElement | null>;
   heroCardVerticalRef: React.RefObject<HTMLDivElement | null>;
-  heroCardStickyRef: React.RefObject<HTMLDivElement | null>;
   isCurtainComplete?: boolean;
 }
 
@@ -112,7 +111,7 @@ const QuadrantZeroArtwork: React.FC<{ active: boolean; dir: number; onSelect: ()
   onSelect,
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
-  const kidNoPantsRef = useRef<LottieAnimationHandle>(null);
+  const kidBodyRef = useRef<LottieAnimationHandle>(null);
   const faceRef = useRef<SVGGElement>(null);
   const sunRef = useRef<SVGPathElement>(null);
   const scrollYRef = useRef(0);
@@ -188,37 +187,38 @@ const QuadrantZeroArtwork: React.FC<{ active: boolean; dir: number; onSelect: ()
       className="w-full h-[50%] absolute top-0 left-0 z-10 cursor-pointer"
       style={{ transform: 'rotate(0deg)', transformOrigin: 'bottom center' }}
     >
-      <div ref={stageRef} className="relative w-full h-full will-change-transform">
-        {/* Exact Reference Rolling Train Lottie (`top-[46.1%] left-[38.2%] w-[34.6%]`) */}
-        <LottieAnimation
-          path="/assets/lottie/program-0-to-3/train.json"
-          renderer="svg"
-          loop
-          active={active}
-          className="absolute top-[46.1%] left-[38.2%] w-[34.6%] h-auto z-10 pointer-events-none"
-        />
+      <div className="relative w-full h-full will-change-transform">
+        <div ref={stageRef} className="w-full h-auto relative">
+          {/* Exact Reference Rolling Train Lottie (`top-[46.1%] left-[38.2%] w-[34.6%]`) */}
+          <LottieAnimation
+            path="/assets/lottie/program-0-to-3/train.json"
+            renderer="svg"
+            loop
+            active={active}
+            className="absolute top-[46.1%] left-[38.2%] w-[34.6%] h-auto z-10 pointer-events-none"
+          />
 
-        {/* Exact Reference Flower Character + Frame-Locked Polka Pattern Shorts (`top-[20.3%] left-[49.3%] w-[15%]`) */}
-        <LottieAnimation
-          ref={kidNoPantsRef}
-          path="/assets/lottie/program-0-to-3/kid_flower_nopants.json"
-          renderer="svg"
-          loop
-          active={active}
-          className="absolute top-[20.3%] left-[49.3%] w-[15%] h-auto z-10 pointer-events-none"
-        />
-        <LottiePatternMask
-          path="/assets/lottie/program-0-to-3/kid_flower_pants.json"
-          containerRef={stageRef}
-          syncSourceRef={kidNoPantsRef}
-          active={active}
-          useParallax
-          lottieXPercent={0.493}
-          lottieYPercent={0.203}
-          lottieWidthPercent={0.15}
-          className="absolute top-[20.3%] left-[49.3%] w-[15%] aspect-[493/1045] z-20 opacity-0 pointer-events-none"
-          patternClassName="absolute top-0 left-0 w-full h-full z-10 pointer-events-none"
-        />
+          {/* Exact Reference Flower Character + Locked Polka Pattern Shorts (`top-[20.3%] left-[49.3%] w-[15%]`) */}
+          <LottieAnimation
+            ref={kidBodyRef}
+            path="/assets/lottie/program-0-to-3/kid_flower_nopants.json"
+            renderer="svg"
+            loop
+            active={active}
+            className="absolute top-[20.3%] left-[49.3%] w-[15%] h-auto z-10 pointer-events-none"
+          />
+          <LottiePatternMask
+            path="/assets/lottie/program-0-to-3/kid_flower_pants.json"
+            containerRef={stageRef}
+            syncToRef={kidBodyRef}
+            active={active}
+            useParallax
+            lottieXPercent={0.493}
+            lottieYPercent={0.203}
+            lottieWidthPercent={0.15}
+            className="absolute top-[20.3%] left-[49.3%] w-[15%] aspect-[493/1045] z-20 opacity-0 pointer-events-none"
+            patternClassName="absolute top-0 left-0 w-full h-full z-10 pointer-events-none"
+          />
 
 
         <svg className="w-full h-auto" width="2979" height="1495" viewBox="0 0 2979 1495" fill="none">
@@ -321,6 +321,7 @@ const QuadrantZeroArtwork: React.FC<{ active: boolean; dir: number; onSelect: ()
             />
           </g>
         </svg>
+        </div>
       </div>
     </div>
   );
@@ -389,7 +390,8 @@ const QuadrantOneArtwork: React.FC<{ active: boolean; dir: number; onSelect: () 
       style={{ transform: 'rotate(90deg)', transformOrigin: 'bottom center' }}
     >
       <div className="relative w-full h-full will-change-transform">
-        {/* Exact Reference Floating Hero Character Lottie (`top-[33%] left-[49.5%] w-[12.1%]`) */}
+        <div className="w-full h-auto relative">
+          {/* Exact Reference Floating Hero Character Lottie (`top-[33%] left-[49.5%] w-[12.1%]`) */}
         <LottieAnimation
           path="/assets/lottie/program-3-to-18/program2-hero.json"
           renderer="svg"
@@ -502,6 +504,7 @@ const QuadrantOneArtwork: React.FC<{ active: boolean; dir: number; onSelect: () 
             </g>
           </g>
         </svg>
+        </div>
       </div>
     </div>
   );
@@ -548,7 +551,8 @@ const QuadrantTwoArtwork: React.FC<{ active: boolean; dir: number; onSelect: () 
       style={{ transform: 'rotate(180deg)', transformOrigin: 'bottom center' }}
     >
       <div className="relative w-full h-full will-change-transform">
-        {/* Exact Reference Foreground Character Lottie (`top-[50.8%] left-[47.9%] w-[11.3%] z-[14]`) */}
+        <div className="w-full h-auto relative">
+          {/* Exact Reference Foreground Character Lottie (`top-[50.8%] left-[47.9%] w-[11.3%] z-[14]`) */}
         <LottieAnimation
           path="/assets/lottie/program-18-to-65/program3-hero.json"
           renderer="svg"
@@ -624,6 +628,7 @@ const QuadrantTwoArtwork: React.FC<{ active: boolean; dir: number; onSelect: () 
             </g>
           </g>
         </svg>
+        </div>
       </div>
     </div>
   );
@@ -712,8 +717,9 @@ const QuadrantThreeArtwork: React.FC<{ active: boolean; dir: number; onSelect: (
       className="w-full h-[50%] absolute top-0 left-0 cursor-pointer"
       style={{ transform: 'rotate(270deg)', transformOrigin: 'bottom center' }}
     >
-      <div ref={svgContainerRef} className="relative w-full h-full will-change-transform">
-        {/* Exact Reference Lighthouse Sweeping Beam Lottie (`top-[26.8%] left-[23.65%] w-[23.3%]`) */}
+      <div className="relative w-full h-full will-change-transform">
+        <div ref={svgContainerRef} className="w-full h-auto relative">
+          {/* Exact Reference Lighthouse Sweeping Beam Lottie (`top-[26.8%] left-[23.65%] w-[23.3%]`) */}
         <LottieAnimation
           path="/assets/lottie/0Program4/lighthouse.json"
           renderer="svg"
@@ -795,6 +801,7 @@ const QuadrantThreeArtwork: React.FC<{ active: boolean; dir: number; onSelect: (
             </g>
           </g>
         </svg>
+        </div>
       </div>
     </div>
   );
@@ -806,7 +813,6 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
   onScrollToServices,
   heroCardFlipRef,
   heroCardVerticalRef,
-  heroCardStickyRef,
   isCurtainComplete = true,
 }) => {
   const activeTrack: ProgramTrack = PROGRAM_TRACKS[activeIndex];
@@ -858,31 +864,14 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
     return () => window.clearInterval(timer);
   }, [activeIndex, onChangeIndex]);
 
-  // Elastic bounce-in on HeroCard (`c` starts at translate-y-[15vw]) when Curtain completes
-  useEffect(() => {
-    const el = heroCardVerticalRef.current;
-    if (!el || !isCurtainComplete) return;
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    gsap.killTweensOf(el);
-    gsap.to(el, {
-      y: 0,
-      duration: prefersReduced ? 0.01 : 0.9,
-      ease: 'elastic.out(1, 0.8)',
-    });
-  }, [isCurtainComplete, heroCardVerticalRef]);
-
   // Entrance & scroll hide/show for CarouselControls (`I1`)
   useEffect(() => {
     const wrap = controlsWrapRef.current;
     if (!wrap || !isCurtainComplete) return;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
     const btns = wrap.querySelectorAll('button');
-
-    if (prefersReduced) {
-      gsap.set(btns, { y: '0%', autoAlpha: 1 });
-      return;
-    }
-
     gsap.fromTo(
       btns,
       { y: '100%', autoAlpha: 0 },
@@ -1066,32 +1055,6 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
           </div>
         </div>
 
-        {/* Exact Reference CarouselControls (`I1`) anchored inside Hero section */}
-        <div
-          ref={controlsWrapRef}
-          className="flex justify-between items-center absolute left-[50%] -translate-x-1/2 bottom-[calc(10svh+11.5625rem)] lg:bottom-[calc(10svh+3.5625rem)] w-[8.1875rem] lg:w-[59rem] z-30 pointer-events-none"
-        >
-          <RoundIconButton
-            aria-label="left"
-            onClick={() => rotateBy(-1)}
-            onEnterCallback={() => handleControlHover(-1)}
-            onLeaveCallback={() => handleControlHover(0)}
-            className="pointer-events-auto w-[3.5625rem] h-[3.5625rem] lg:w-15 lg:h-15 shadow-sm"
-          >
-            <FullArrowIcon className="rotate-180 w-6 lg:w-7 h-auto" />
-          </RoundIconButton>
-
-          <RoundIconButton
-            aria-label="right"
-            onClick={() => rotateBy(1)}
-            onEnterCallback={() => handleControlHover(1)}
-            onLeaveCallback={() => handleControlHover(0)}
-            className="pointer-events-auto w-[3.5625rem] h-[3.5625rem] lg:w-15 lg:h-15 shadow-sm"
-          >
-            <FullArrowIcon className="w-6 lg:w-7 h-auto" />
-          </RoundIconButton>
-        </div>
-
         {/* Pure White Drifting Cloud Foreground matching reference hero-carousel */}
         <svg
           aria-hidden="true"
@@ -1118,30 +1081,54 @@ export const HeroWheel: React.FC<HeroWheelProps> = ({
         </svg>
       </section>
 
-      {/* Exact Reference Sticky 3D Flip Hero Card (`wt`: pt-[100svh] h-[300svh] z-50, sticky starts y:-50% so card peeks below illustration) */}
-      <div className="absolute top-[0svh] left-0 w-full pt-[100svh] h-[300svh] z-50 pointer-events-none">
+      {/* Carousel Controls & Sticky 3D Flip Hero Card (exact pt-[100svh] h-[300svh] low peek -> center rise) */}
+      <div className="absolute top-0 left-0 w-full pt-[100svh] h-[300svh] z-40 pointer-events-none">
         <div
-          ref={heroCardStickyRef}
-          className="sticky top-0 h-[100svh] w-full flex justify-center items-center px-[1.25rem]"
+          ref={heroCardVerticalRef}
+          className="sticky top-0 h-[100svh] w-full flex justify-center items-center px-[1.25rem] will-change-transform"
         >
+          {/* Exact Reference CarouselControls flanking center card */}
           <div
-            ref={heroCardVerticalRef}
-            className="translate-y-[15vw] perspective-[1200px] will-change-transform z-30"
+            ref={controlsWrapRef}
+            className="flex justify-between items-center absolute left-0 right-0 px-5 lg:px-0 lg:w-[58rem] lg:left-1/2 lg:-translate-x-1/2 top-[40%] -translate-y-1/2 z-20 pointer-events-none"
           >
+            <RoundIconButton
+              aria-label="left"
+              onClick={() => rotateBy(-1)}
+              onEnterCallback={() => handleControlHover(-1)}
+              onLeaveCallback={() => handleControlHover(0)}
+              className="pointer-events-auto w-[3.125rem] h-[3.125rem] lg:w-15 lg:h-15 shadow-sm"
+            >
+              <FullArrowIcon className="rotate-180 w-[1.25rem] lg:w-7 h-auto" />
+            </RoundIconButton>
+
+            <RoundIconButton
+              aria-label="right"
+              onClick={() => rotateBy(1)}
+              onEnterCallback={() => handleControlHover(1)}
+              onLeaveCallback={() => handleControlHover(0)}
+              className="pointer-events-auto w-[3.125rem] h-[3.125rem] lg:w-15 lg:h-15 shadow-sm"
+            >
+              <FullArrowIcon className="w-[1.25rem] lg:w-7 h-auto" />
+            </RoundIconButton>
+          </div>
+
+          {/* 3D Perspective Sticky Hero Card Container */}
+          <div className="perspective-[1200px] z-30">
             <div ref={heroCardFlipRef} className="backface-hidden will-change-transform">
               <div
                 style={{ backgroundColor: activeTrack.cardBg }}
-                className="pointer-events-auto card h-[20.9375rem] lg:h-[26.375rem] px-[1.875rem] lg:px-[3.125rem] py-[1.875rem] lg:py-[2.625rem] flex flex-col items-center justify-start text-center overflow-hidden transition-colors duration-500 shadow-lg"
+                className="pointer-events-auto card h-[23.5rem] lg:h-[29.5rem] px-[1.75rem] lg:px-[2.75rem] py-[1.85rem] lg:py-[2.5rem] flex flex-col items-center justify-between gap-y-3 lg:gap-y-4 text-center overflow-hidden transition-colors duration-500 shadow-lg"
               >
                 <h1
                   ref={cardTitleRef}
                   style={{ color: activeTrack.cardTitleColor }}
-                  className="title-3 mb-4 lg:mb-5"
+                  className="title-3"
                 >
                   {activeTrack.title}
                 </h1>
 
-                <span ref={cardTagRef} className="tag-inverse mb-5 lg:mb-6">
+                <span ref={cardTagRef} className="tag-inverse">
                   {activeTrack.tag}
                 </span>
 

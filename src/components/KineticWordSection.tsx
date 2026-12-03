@@ -11,7 +11,6 @@ gsap.registerPlugin(ScrollTrigger);
 interface KineticWordSectionProps {
   activeTrackId?: ProgramTrack['id'];
   secondaryColor?: string;
-  isCurtainReady?: boolean;
   onAboutClick: () => void;
 }
 
@@ -295,12 +294,11 @@ const KineticLetter: React.FC<{
 };
 
 /**
- * Exact Reference `LineImage0to3` (`LineImage-CgTZ4Avg.js` component `j` + `A` wrapper):
+ * Animated panoramic illustration bridge:
  * - Diagonal animated clipPath polygon scrub from `0% 20%, 0% 80%, 100% 80%, 100% 0%`
  *   to `0% 0%, 0% 90%, 100% 100%, 100% 0%`
- * - Bottom WebP (`illu-0-to-3-bg.webp`), 4 layered Lotties (`castle.json`, `teddy-car.json`,
- *   `cotillon.json`, `worm.json`), foreground SVG clouds + line-art WebP (`illu-0-to-3.webp`) +
- *   right parallax landmark group (`clip5_666_6851`).
+ * - Layered backdrop, 4 Lottie accents (`castle.json`, `teddy-car.json`,
+ *   `cotillon.json`, `worm.json`), foreground SVG clouds, cutout overlay, and parallax accents.
  */
 const LineImageScene: React.FC = () => {
   const uid = useId().replace(/:/g, '');
@@ -342,11 +340,11 @@ const LineImageScene: React.FC = () => {
           scale: 1,
           ease: 'elastic.out(1.1, 1)',
           duration: 1,
-          delay: 0.25,
+          delay: 0.45,
           stagger: 0.1,
           scrollTrigger: {
             trigger: el,
-            start: 'top 95%',
+            start: 'top 80%',
             end: 'bottom top',
             toggleActions: 'play reverse play reverse',
           },
@@ -448,42 +446,42 @@ const LineImageScene: React.FC = () => {
           </g>
         </svg>
 
-        {/* Layer 1: Exact Reference Castle Lottie (`top-[14%] left-[43%] w-[39%]`) */}
-        <div ref={castleParallaxRef} className="absolute top-[14%] left-[43%] w-[39%] z-10">
+        {/* Layer 1: Castle Lottie (`top-[14%] left-[43%] w-[39%]`) */}
+        <div ref={castleParallaxRef} className="absolute top-[14%] left-[43%] w-[39%]">
           <LottieAnimation
             ref={castleRef}
             path="/assets/lottie/0Program1/castle.json"
             renderer="svg"
             loop
-            className="line-image-illu-group w-full h-auto opacity-100 pointer-events-none lottie-clean"
+            className="line-image-illu-group w-full h-auto z-10 opacity-100 pointer-events-none"
           />
         </div>
 
-        {/* Layer 2: Exact Reference Rolling Vehicle Lottie (`bottom-[0%] left-[-11%] w-[74%] z-[14]`) */}
+        {/* Layer 2: Teddy Car Lottie (`bottom-[0%] left-[-11%] w-[74%] z-[14]`) */}
         <LottieAnimation
           ref={teddyRef}
           path="/assets/lottie/0Program1/teddy-car.json"
           renderer="svg"
           loop
-          className="line-image-illu-group absolute bottom-[0%] left-[-11%] w-[74%] h-auto z-[14] opacity-100 pointer-events-none lottie-clean"
+          className="line-image-illu-group absolute bottom-[0%] left-[-11%] w-[74%] h-auto z-[14] opacity-100 pointer-events-none"
         />
 
-        {/* Layer 3: Exact Reference Confetti / Cotillon Lottie (`bottom-[15%] left-[49%] w-[22%] z-[14]`) */}
+        {/* Layer 3: Cotillon Confetti Lottie (`bottom-[15%] left-[49%] w-[22%] z-[14]`) */}
         <LottieAnimation
           ref={cotillonRef}
           path="/assets/lottie/0Program1/cotillon.json"
           renderer="svg"
           loop
-          className="line-image-illu-group absolute bottom-[15%] left-[49%] w-[22%] h-auto z-[14] opacity-100 pointer-events-none lottie-clean"
+          className="line-image-illu-group absolute bottom-[15%] left-[49%] w-[22%] h-auto z-[14] opacity-100 pointer-events-none"
         />
 
-        {/* Layer 4: Exact Reference Worm Lottie (`bottom-[23%] left-[50%] w-[45%] z-10`) */}
+        {/* Layer 4: Worm Lottie (`bottom-[23%] left-[50%] w-[45%] z-10`) */}
         <LottieAnimation
           ref={wormRef}
           path="/assets/lottie/0Program1/worm.json"
           renderer="svg"
           loop
-          className="line-image-illu-group absolute bottom-[23%] left-[50%] w-[45%] h-auto z-10 opacity-100 pointer-events-none lottie-clean"
+          className="line-image-illu-group absolute bottom-[23%] left-[50%] w-[45%] h-auto z-10 opacity-100 pointer-events-none"
         />
 
         {/* Foreground Line Art, Photo Cutout (`illu-0-to-3.webp`), Clouds & Pinwheel (`z-[12]`) */}
@@ -598,16 +596,15 @@ const LineImageScene: React.FC = () => {
 };
 
 /**
- * Exact `M_` + `qo` + `us` + `LineImage` section from Program-cwZ2VYOt.js & LineImage-CgTZ4Avg.js:
+ * Kinetic mission statement & cycling word display:
  * - Two floating pure-white clouds with weights 0.2 & 1.5
- * - Vermilion condensed `title-3` statement + yellow morphing `Cta`
+ * - Vermilion condensed `title-3` statement + yellow morphing CTA
  * - Single overlapping cycling word container (`w-full relative`) that swaps words every 3 seconds
- * - Multi-layered LineImage0to3 illustration bridging into `#f3efe0` beige
+ * - Multi-layered panoramic illustration bridging into `#f3efe0` beige
  */
 export const KineticWordSection: React.FC<KineticWordSectionProps> = ({
   activeTrackId = 'languages',
   secondaryColor = '#fff2b7',
-  isCurtainReady = true,
   onAboutClick,
 }) => {
   const words = KINETIC_SETS[activeTrackId].words;
@@ -675,17 +672,14 @@ export const KineticWordSection: React.FC<KineticWordSectionProps> = ({
         <SplitScale
           as="h3"
           mode="words"
-          ready={isCurtainReady}
           lines={[
-            'Study smarter, no cap.',
-            'Live tutors plus 24/7',
-            'Aoede voice mentoring',
-            'built for real glow-ups.',
+            'Learning should never feel like a chore.',
+            'We keep it real, live, and built around your vibe.',
           ]}
           className="title-3 w-full max-lg:px-5 lg:max-w-[58.75rem] text-center mb-10 text-[#fd4401]"
         />
-        <ScallopedButton variant="cta-yellow" ready={isCurtainReady} onClick={onAboutClick}>
-          About YadaLearn
+        <ScallopedButton variant="cta-yellow" onClick={onAboutClick}>
+          Our Story
         </ScallopedButton>
       </div>
 

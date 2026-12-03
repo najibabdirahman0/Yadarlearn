@@ -10,8 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface EditorialSplitSectionProps {
   activeTrackId?: ProgramTrack['id'];
-  isCurtainReady?: boolean;
-  onExploreTutors: () => void;
+  onExploreTracks: () => void;
 }
 
 interface BurstSticker {
@@ -172,7 +171,7 @@ const MaskImageCard: React.FC<{ image: MaskImageConfig; className?: string }> = 
 };
 
 /**
- * Exact Reference `BigScene` (`d2` + `x2` from `Program-cwZ2VYOt.js`):
+ * Panoramic scene illustration:
  * - `/assets/lottie/0Program1/bigscene.json` (`bottom-[-20%] left-[-0.5%] w-[100%]`)
  * - `/assets/lottie/0Program1/train.json` (`bottom-[0%] left-[2.5%] w-[28%]`, parallax `-0.2`)
  * - `/assets/lottie/0Program1/star.json` (`top-[4.5%] left-[-2.5%] w-[28%]`, parallax `0.2`)
@@ -269,12 +268,12 @@ const BigSceneIllustration: React.FC = () => {
         path="/assets/lottie/0Program1/bigscene.json"
         renderer="svg"
         loop
-        className="w-[100%] h-auto absolute bottom-[-20%] left-[-0.5%] z-10 opacity-100 pointer-events-none lottie-clean"
+        className="absolute bottom-[-20%] left-[-0.5%] w-[100%] h-auto z-10 opacity-100 pointer-events-none"
       />
 
       <div
         ref={trainParallaxRef}
-        className="absolute bottom-[0%] left-[2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none lottie-clean"
+        className="absolute bottom-[0%] left-[2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none"
       >
         <LottieAnimation
           ref={trainRef}
@@ -287,7 +286,7 @@ const BigSceneIllustration: React.FC = () => {
 
       <div
         ref={starParallaxRef}
-        className="absolute top-[4.5%] left-[-2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none lottie-clean"
+        className="absolute top-[4.5%] left-[-2.5%] w-[28%] h-auto z-10 opacity-100 pointer-events-none"
       >
         <LottieAnimation
           ref={starRef}
@@ -345,8 +344,7 @@ const BigSceneIllustration: React.FC = () => {
 
 export const EditorialSplitSection: React.FC<EditorialSplitSectionProps> = ({
   activeTrackId = 'languages',
-  isCurtainReady = true,
-  onExploreTutors,
+  onExploreTracks,
 }) => {
   const titleBoxRef = useRef<HTMLDivElement>(null);
   const stickerScaleRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -476,8 +474,7 @@ export const EditorialSplitSection: React.FC<EditorialSplitSectionProps> = ({
             <SplitScale
               as="h2"
               mode="lines"
-              ready={isCurtainReady}
-              lines={['Every', 'Lesson', 'Hits', 'Different']}
+              lines={['Every', 'Session', 'Hits', 'Different']}
               className="title-1 text-[#fd4401]"
             />
 
@@ -572,10 +569,12 @@ export const EditorialSplitSection: React.FC<EditorialSplitSectionProps> = ({
         <div className="col-start-1 col-span-12 lg:col-start-9 lg:col-span-3 self-center">
           <div className="flex flex-col items-start justify-center relative">
             <p className="text-body mb-10 text-[#111111]">
-              Learn directly with certified educators in live video sessions, build spoken confidence every hour with Aoede voice guidance, and keep parents effortlessly updated through instant QR progress linking.
+              YadaLearn helps you level up in languages and IGCSEs without the burnout. Real
+              teachers host live video classes, Aoede keeps you moving with voice and text study
+              help anytime, and parents stay in the loop with one quick QR scan.
             </p>
-            <ScallopedButton variant="cta-blue" ready={isCurtainReady} onClick={onExploreTutors}>
-              Meet Our Tutors
+            <ScallopedButton variant="cta-blue" onClick={onExploreTracks}>
+              Global Hubs
             </ScallopedButton>
 
             <MaskImageCard

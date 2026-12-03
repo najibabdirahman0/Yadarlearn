@@ -232,7 +232,7 @@ export const GettingStartedSection: React.FC<GettingStartedSectionProps> = ({
   return (
     <section
       aria-label="How to get started with YadaLearn"
-      className="relative z-10 bg-[#f3efe0] px-5 lg:px-[3.125rem] pt-[1.875rem] pb-[3.125rem]"
+      className="relative z-20 bg-[#f3efe0] px-5 lg:px-[3.125rem] pt-[1.875rem] pb-[3.125rem]"
     >
       <div
         ref={cardRef}
@@ -241,7 +241,7 @@ export const GettingStartedSection: React.FC<GettingStartedSectionProps> = ({
         <div className="flex justify-center">
           <div className="flex flex-col items-start justify-start max-lg:mb-[4.6875rem]">
             <h2 className="lg:w-[24.8125rem] title-4 text-black mb-[1.875rem] lg:mb-10">
-              Starting fresh feels simple when every tutor, voice tool, and family progress link lives in one welcoming place.
+              Starting something new can feel like a lot, so we made hopping on YadaLearn super chill, quick, and zero pressure.
             </h2>
             <ScallopedButton
               variant="cta-blue"
