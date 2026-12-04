@@ -15,6 +15,7 @@ import {
   OurStoryHeroFlowerSvg,
 } from './SubPageVectors';
 import { FaqScrollChat } from './FaqScrollChat';
+import { InteractiveWorldGlobe, WorldLandmark } from './InteractiveWorldGlobe';
 import { PageRoute } from './PageTransition';
 import { ModalKind } from './Header';
 
@@ -504,217 +505,59 @@ export const FaqPage: React.FC<SubPageBaseProps> = ({
   );
 };
 
-interface MapRegion {
-  id: string;
-  label: string;
-  active: boolean;
-  path: string;
-  labelX: number;
-  labelY: number;
-}
-
-const HUB_REGIONS: MapRegion[] = [
-  {
-    id: 'north-america',
-    label: 'NORTH AMERICA HUB',
-    active: true,
-    path: 'M120 260 C150 180 280 165 370 215 L410 320 L345 435 L220 455 L140 375 Z',
-    labelX: 255,
-    labelY: 315,
-  },
-  {
-    id: 'europe-uk',
-    label: 'UK & EUROPE HUB',
-    active: true,
-    path: 'M485 205 C555 160 670 165 730 225 L715 340 L595 365 L495 315 Z',
-    labelX: 605,
-    labelY: 265,
-  },
-  {
-    id: 'mena',
-    label: 'MIDDLE EAST & NORTH AFRICA',
-    active: true,
-    path: 'M525 385 L710 365 L775 470 L680 570 L545 530 Z',
-    labelX: 645,
-    labelY: 465,
-  },
-  {
-    id: 'east-asia',
-    label: 'EAST & SOUTHEAST ASIA',
-    active: true,
-    path: 'M785 245 C875 215 985 240 1055 315 L1035 470 L905 510 L795 430 Z',
-    labelX: 920,
-    labelY: 375,
-  },
-  {
-    id: 'latam',
-    label: 'LATIN AMERICA',
-    active: false,
-    path: 'M245 495 L385 480 L435 635 L350 795 L255 720 L215 585 Z',
-    labelX: 325,
-    labelY: 635,
-  },
-  {
-    id: 'sub-sahara',
-    label: 'WEST & EAST AFRICA',
-    active: false,
-    path: 'M545 565 L715 585 L735 765 L615 840 L525 715 Z',
-    labelX: 630,
-    labelY: 700,
-  },
-  {
-    id: 'oceania',
-    label: 'AUSTRALIA & PACIFIC',
-    active: false,
-    path: 'M885 605 C965 575 1065 605 1105 685 L1065 795 L920 790 L860 705 Z',
-    labelX: 985,
-    labelY: 695,
-  },
-];
-
 /**
- * 4. GLOBAL HUBS PAGE — YadaLearn Worldwide Learning Network:
- * Full-bleed #FD4401 red-orange canvas, upper-right yellow tag + white intro + 2-color legend,
- * large interactive illustrated SVG map with yellow active regions (hover -> burgundy pill tooltip)
- * and orange upcoming regions.
+ * 4. GLOBAL HUBS PAGE ("Tell us where you are") — Interactive 3D Rotating World Map:
+ * Full-bleed #FD4401 red-orange canvas, interactive Three.js 3D rotating globe using
+ * /assets/img/global-hubs-world.png with clickable landmarks + tilted burgundy pill name highlight,
+ * and concise Gen-Z copy on the right.
  */
 export const GlobalHubsPage: React.FC<SubPageBaseProps> = ({
   onNavigate,
   onSelectTrack,
   onOpenModal,
 }) => {
-  const [hoveredRegion, setHoveredRegion] = useState<MapRegion | null>(null);
+  const [selectedLandmark, setSelectedLandmark] = useState<WorldLandmark | null>(null);
 
   return (
     <div className="w-full min-h-screen bg-[#fd4401] text-white overflow-x-clip">
-      <div className="grid-full pt-32 lg:pt-44 pb-[28rem] md:pb-[38rem] lg:pb-[58rem] relative">
-        {/* Interactive Illustrated Map anchored left/center cleanly clear of right-side legend */}
-        <div className="absolute left-0 top-[29rem] lg:top-[16rem] w-[96%] lg:w-[54rem] ml-2 lg:ml-10 pointer-events-auto">
-          <svg
-            viewBox="0 0 1202 980"
-            fill="none"
-            className="w-full h-auto overflow-visible"
-            role="img"
-            aria-label="Interactive YadaLearn Global Learning Hubs Map"
-          >
-            {/* Playful White Cloud (left side, clear of intro copy) */}
-            <g className="pointer-events-none">
-              <path
-                d="M225 145C246 145 264 125 264 100C264 75 246 55 225 55C204 55 186 75 186 100C186 125 204 145 225 145Z"
-                fill="#FFFFFF"
-              />
-              <path
-                d="M282 145C303 145 321 125 321 100C321 75 303 55 282 55C261 55 243 75 243 100C243 125 261 145 282 145Z"
-                fill="#FFFFFF"
-              />
-            </g>
-
-            {/* Interactive Hub Regions (Yellow = Live, Orange = Launching Soon) */}
-            <g id="map">
-              {HUB_REGIONS.map((region) => {
-                const isHovered = hoveredRegion?.id === region.id;
-                const fill = region.active
-                  ? isHovered
-                    ? '#FFBC00'
-                    : '#FDCB40'
-                  : '#FD7518';
-                return (
-                  <g
-                    key={region.id}
-                    id={region.id}
-                    onMouseEnter={() => region.active && setHoveredRegion(region)}
-                    onMouseLeave={() => setHoveredRegion(null)}
-                    className={region.active ? 'cursor-pointer transition-colors' : 'pointer-events-none'}
-                  >
-                    <path
-                      d={region.path}
-                      fill={fill}
-                      stroke="#FD4401"
-                      strokeWidth="4"
-                      strokeLinejoin="round"
-                    />
-                  </g>
-                );
-              })}
-            </g>
-
-            {/* Illustrated Landmarks (pointer-events-none so hover always hits regions underneath) */}
-            <g className="pointer-events-none">
-              <path d="M180 355L235 265L290 355H180Z" fill="#2668FD" />
-              <path d="M235 265L255 300H215L235 265Z" fill="#FFFFFF" />
-              <path d="M250 355L295 285L340 355H250Z" fill="#503FD0" />
-
-              <rect x="615" y="475" width="12" height="58" rx="6" fill="#701314" />
-              <ellipse cx="621" cy="472" rx="34" ry="14" fill="#00B351" />
-              <ellipse cx="621" cy="472" rx="14" ry="32" fill="#00B351" />
-
-              <path d="M445 640L490 555L500 640H445Z" fill="#FFFFFF" />
-              <path d="M505 640L505 575L545 640H505Z" fill="#FDCB40" />
-              <path d="M435 645H555L535 675H455L435 645Z" fill="#2668FD" />
-              <path
-                d="M415 692C440 676 465 676 490 692C515 708 540 708 565 692"
-                stroke="#FDCB40"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-              <path
-                d="M780 565C805 549 830 549 855 565C880 581 905 581 930 565"
-                stroke="#FDCB40"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-            </g>
-
-            {/* Tilted Burgundy Pill Tooltip on Hover */}
-            {hoveredRegion && (
-              <g
-                transform={`translate(${hoveredRegion.labelX}, ${hoveredRegion.labelY - 56}) rotate(-4)`}
-                className="pointer-events-none"
-              >
-                <rect
-                  x="-125"
-                  y="-24"
-                  width="250"
-                  height="48"
-                  rx="24"
-                  fill="#AE0C36"
-                />
-                <text
-                  x="0"
-                  y="6"
-                  textAnchor="middle"
-                  fill="#FFFFFF"
-                  fontSize="16"
-                  fontWeight="800"
-                  fontFamily="sans-serif"
-                  letterSpacing="0.04em"
-                >
-                  {hoveredRegion.label}
-                </text>
-              </g>
-            )}
-          </svg>
+      <div className="grid-full pt-28 lg:pt-32 pb-16 lg:pb-24 items-center">
+        {/* Left/Center: Interactive 3D Rotating World Globe Stage */}
+        <div className="col-span-12 lg:col-span-7 order-2 lg:order-1 h-[30rem] sm:h-[38rem] lg:h-[54rem] -mx-4 lg:-ml-8 relative">
+          <InteractiveWorldGlobe
+            selectedId={selectedLandmark?.id ?? null}
+            onSelectLandmark={setSelectedLandmark}
+          />
         </div>
 
-        {/* Upper-Right Intro & 2-Row Color Legend (exact lg:col-start-8 lg:col-span-4) */}
-        <div className="col-start-1 col-span-12 lg:col-start-8 lg:col-span-4 flex items-start flex-col relative z-20">
-          <h1 className="inline-flex items-center px-3 py-1.5 rounded-md bg-[#fdcb40] text-black text-xs font-bold uppercase tracking-wider mb-6">
-            Global Hubs
+        {/* Right: Concise Gen-Z Intro + Single 'Launching Soon' Legend */}
+        <div className="col-span-12 lg:col-start-8 lg:col-span-5 order-1 lg:order-2 flex items-start flex-col relative z-20">
+          <h1 className="inline-flex items-center px-3.5 py-2 rounded-md bg-[#fdcb40] text-black text-xs sm:text-sm font-bold uppercase tracking-wider mb-6">
+            Tell us where you are
           </h1>
           <p className="title-4 text-white mb-10">
-            Here are all the regions where YadaLearn live teachers and Aoede study hubs are active right now. Our network is growing fast, so hover a yellow hub to see where we are live while more time zones unlock soon.
+            Here is the world map — spin the globe, tap a landmark, and claim your spot so we know where the squad is tuning in from.
           </p>
 
           <div className="flex flex-col gap-4 text-body text-white">
             <div className="flex items-center gap-3.5">
               <span className="w-[1.375rem] h-[1.375rem] rounded-[0.3125rem] bg-[#fdcb40] inline-block shrink-0" />
-              <span>Live Learning Hubs</span>
-            </div>
-            <div className="flex items-center gap-3.5">
-              <span className="w-[1.375rem] h-[1.375rem] rounded-[0.3125rem] bg-[#fd7518] inline-block shrink-0" />
               <span>Launching Soon</span>
             </div>
           </div>
+
+          {selectedLandmark && (
+            <div className="mt-8 inline-flex flex-col gap-1.5 px-5 py-4 rounded-2xl bg-[#AE0C36] border-2 border-[#fdcb40] shadow-[0_14px_30px_rgba(0,0,0,0.28)] -rotate-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#fdcb40]">
+                {selectedLandmark.regionTag}
+              </span>
+              <span className="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-white">
+                {selectedLandmark.name}
+              </span>
+              <span className="text-sm text-white/90">
+                {selectedLandmark.vibeNote} — launching soon.
+              </span>
+            </div>
+          )}
         </div>
       </div>
 
